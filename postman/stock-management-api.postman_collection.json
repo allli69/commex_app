@@ -1,0 +1,1132 @@
+{
+  "info": {
+    "_postman_id": "8f3c2a1e-4b7d-4c2f-9a6e-1d2f3b4c5d6e",
+    "name": "مدیریت سهام - API v1",
+    "description": "مجموعه درخواست‌های API نسخه ۱ پروژه مدیریت سهام.\n\n- نشانی پایه در متغیر {{baseUrl}} قرار دارد.\n- پس از ورود، توکن در متغیر {{token}} ذخیره می‌شود.\n- شناسه‌های کاربر، نقش و دسترسی پس از ساخت/دریافت در متغیرهای مجموعه ذخیره می‌شوند.\n- مسیرهای محافظت‌شده از توکن Bearer استفاده می‌کنند.\n- فهرست‌ها با POST و مسیر /insert برای ساخت رکورد جدید فراخوانی می‌شوند.\n- پاسخ‌ها از قالب { success, message, data, errors } پیروی می‌کنند.\n- حوزه‌های خودرو، راننده و نقش فعال از API حذف شده‌اند.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "permissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stockId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "احراز هویت",
+      "item": [
+        {
+          "name": "ورود با موبایل و رمز عبور",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('توکن دریافت شد', function () {",
+                  "  pm.expect(body.data && body.data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (body.data && body.data.token) {",
+                  "  pm.collectionVariables.set('token', body.data.token);",
+                  "}",
+                  "",
+                  "if (body.data && body.data.user && body.data.user.id) {",
+                  "  pm.collectionVariables.set('userId', body.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"09120000000\",\n  \"password\": \"secret123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "ورود با شمارهٔ موبایل و رمز عبور. توکن بازگشتی به‌صورت خودکار در متغیر {{token}} ذخیره می‌شود."
+          }
+        },
+        {
+          "name": "اطلاعات کاربر جاری",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('userId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "دریافت اطلاعات کاربری که توکن فعلی به آن تعلق دارد."
+          }
+        },
+        {
+          "name": "خروج",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "ابطال توکن جاری و پاک‌سازی متغیر {{token}}."
+          }
+        }
+      ]
+    },
+    {
+      "name": "کاربران",
+      "item": [
+        {
+          "name": "فهرست کاربران",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('دادهٔ فهرست آرایه است', function () {",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"perPage\": 20,\n  \"search\": \"\",\n  \"sortBy\": \"id\",\n  \"sortDir\": \"desc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "دریافت فهرست کاربران با صفحه‌بندی، جستجو و مرتب‌سازی."
+          }
+        },
+        {
+          "name": "دریافت کاربر",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('userId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "دریافت یک کاربر بر اساس شناسه."
+          }
+        },
+        {
+          "name": "ساخت کاربر",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('userId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"نام کاربر\",\n  \"mobile\": \"09120000001\",\n  \"password\": \"secret123\",\n  \"roleIds\": [],\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/insert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "insert"
+              ]
+            },
+            "description": "ساخت کاربر جدید و ذخیرهٔ شناسهٔ آن در {{userId}}."
+          }
+        },
+        {
+          "name": "ویرایش کاربر",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"نام کاربر ویرایش‌شده\",\n  \"mobile\": \"09120000001\",\n  \"roleIds\": [],\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "ویرایش اطلاعات کاربر."
+          }
+        },
+        {
+          "name": "حذف کاربر",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "description": "حذف کاربر بر اساس شناسه."
+          }
+        }
+      ]
+    },
+    {
+      "name": "نقش‌ها",
+      "item": [
+        {
+          "name": "فهرست نقش‌ها",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('دادهٔ فهرست آرایه است', function () {",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"perPage\": 20,\n  \"search\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "description": "دریافت فهرست نقش‌ها."
+          }
+        },
+        {
+          "name": "دریافت نقش",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('roleId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{roleId}}"
+              ]
+            },
+            "description": "دریافت یک نقش به همراه دسترسی‌های آن."
+          }
+        },
+        {
+          "name": "ساخت نقش",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('roleId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"role_name\",\n  \"title\": \"عنوان نقش\",\n  \"permissionIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/insert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "insert"
+              ]
+            },
+            "description": "ساخت نقش جدید و ذخیرهٔ شناسهٔ آن در {{roleId}}."
+          }
+        },
+        {
+          "name": "ویرایش نقش",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"role_name\",\n  \"title\": \"عنوان نقش ویرایش‌شده\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{roleId}}"
+              ]
+            },
+            "description": "ویرایش عنوان و نام نقش."
+          }
+        },
+        {
+          "name": "تخصیص دسترسی‌ها به نقش",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permissionIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{roleId}}",
+                "permissions"
+              ]
+            },
+            "description": "جایگزینی فهرست دسترسی‌های یک نقش."
+          }
+        },
+        {
+          "name": "حذف نقش",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{roleId}}"
+              ]
+            },
+            "description": "حذف نقش بر اساس شناسه."
+          }
+        }
+      ]
+    },
+    {
+      "name": "دسترسی‌ها",
+      "item": [
+        {
+          "name": "فهرست دسترسی‌ها",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('دادهٔ فهرست آرایه است', function () {",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"perPage\": 100,\n  \"search\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permissions"
+              ]
+            },
+            "description": "دریافت فهرست دسترسی‌ها."
+          }
+        },
+        {
+          "name": "دریافت دسترسی",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('permissionId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/permissions/{{permissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permissionId}}"
+              ]
+            },
+            "description": "دریافت یک دسترسی بر اساس شناسه."
+          }
+        },
+        {
+          "name": "ساخت دسترسی",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('permissionId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"stocks.read\",\n  \"title\": \"مشاهدهٔ سهام\",\n  \"group\": \"stocks\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permissions/insert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permissions",
+                "insert"
+              ]
+            },
+            "description": "ساخت دسترسی جدید و ذخیرهٔ شناسهٔ آن در {{permissionId}}."
+          }
+        },
+        {
+          "name": "ویرایش دسترسی",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"stocks.read\",\n  \"title\": \"مشاهدهٔ سهام\",\n  \"group\": \"stocks\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/permissions/{{permissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permissionId}}"
+              ]
+            },
+            "description": "ویرایش دسترسی."
+          }
+        },
+        {
+          "name": "حذف دسترسی",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/permissions/{{permissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permissions",
+                "{{permissionId}}"
+              ]
+            },
+            "description": "حذف دسترسی بر اساس شناسه."
+          }
+        }
+      ]
+    },
+    {
+      "name": "سهام",
+      "item": [
+        {
+          "name": "فهرست سهام",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test('دادهٔ فهرست آرایه است', function () {",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"perPage\": 20,\n  \"search\": \"\",\n  \"market\": \"\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stocks"
+              ]
+            },
+            "description": "دریافت فهرست سهام با صفحه‌بندی و فیلتر."
+          }
+        },
+        {
+          "name": "دریافت سهم",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('stockId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stocks/{{stockId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stocks",
+                "{{stockId}}"
+              ]
+            },
+            "description": "دریافت یک سهم بر اساس شناسه."
+          }
+        },
+        {
+          "name": "ساخت سهم",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('پاسخ موفق است', function () {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "});",
+                  "",
+                  "if (body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('stockId', body.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"TEST\",\n  \"name\": \"سهم نمونه\",\n  \"market\": \"بورس\",\n  \"price\": 10000,\n  \"currency\": \"IRR\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stocks/insert",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stocks",
+                "insert"
+              ]
+            },
+            "description": "ساخت سهم جدید و ذخیرهٔ شناسهٔ آن در {{stockId}}."
+          }
+        },
+        {
+          "name": "ویرایش سهم",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"TEST\",\n  \"name\": \"سهم نمونه\",\n  \"market\": \"بورس\",\n  \"price\": 10500,\n  \"currency\": \"IRR\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stocks/{{stockId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stocks",
+                "{{stockId}}"
+              ]
+            },
+            "description": "ویرایش اطلاعات سهم."
+          }
+        },
+        {
+          "name": "حذف سهم",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stocks/{{stockId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stocks",
+                "{{stockId}}"
+              ]
+            },
+            "description": "حذف سهم بر اساس شناسه."
+          }
+        }
+      ]
+    }
+  ]
+}
