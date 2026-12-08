@@ -10,19 +10,32 @@ export interface ApiEnvelope<T = unknown> {
 
 export interface ApiUser {
   id?: number | string
-  first_name?: string
-  last_name?: string
-  name?: string
-  mobile?: string
-  phone?: string
+  first_name?: string | null
+  last_name?: string | null
+  company_name?: string | null
+  name?: string | null
+  mobile?: string | null
+  phone?: string | null
+  avatar?: string | null
+  profile_completed?: boolean
+  display_mode?: string
+  is_active?: boolean
   roles?: Array<{ name?: string; title?: string } | string>
 }
 
 export interface AuthUser {
   id: number | string | null
   name: string
+  firstName: string
+  lastName: string
+  companyName: string
   phone: string
   roles: string[]
+  roleKeys: string[]
+  avatar: string | null
+  profileCompleted: boolean
+  displayMode: string
+  isActive: boolean
 }
 
 const TOKEN_COOKIE = 'commex_token'
@@ -145,12 +158,28 @@ export function mapAuthUser(data: (ApiUser & { user?: ApiUser }) | null | undefi
         .filter((role): role is string => Boolean(role))
     : []
 
-  const fullName = [source?.first_name, source?.last_name].filter(Boolean).join(' ').trim()
+  const roleKeys = Array.isArray(source?.roles)
+    ? source.roles
+        .map((role) => (typeof role === 'string' ? role : role?.name))
+        .filter((role): role is string => Boolean(role))
+    : []
+
+  const firstName = source?.first_name?.trim() || ''
+  const lastName = source?.last_name?.trim() || ''
+  const fullName = [firstName, lastName].filter(Boolean).join(' ').trim()
 
   return {
     id: source?.id ?? null,
     name: fullName || source?.name || 'کاربر کامکس',
+    firstName,
+    lastName,
+    companyName: source?.company_name?.trim() || '',
     phone: source?.mobile || source?.phone || fallbackMobile,
     roles,
+    roleKeys,
+    avatar: source?.avatar ?? null,
+    profileCompleted: Boolean(source?.profile_completed),
+    displayMode: source?.display_mode || 'auto',
+    isActive: source?.is_active !== false,
   }
 }

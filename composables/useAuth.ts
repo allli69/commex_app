@@ -1,9 +1,6 @@
-export interface AuthUser {
-  id: number | string | null
-  name: string
-  phone: string
-  roles: string[]
-}
+import type { AuthUser } from '~/types/api'
+
+export type { AuthUser }
 
 export interface LoginPayload {
   mobile: string

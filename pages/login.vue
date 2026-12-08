@@ -1,9 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 
-useHead({ title: 'ورود | کامکس' })
+useHead({ title: 'ورود امن | کامکس' })
 
-const { login, sendOtp, verifyOtp, pending, error, otpHint } = useAuth()
+const { sendOtp, verifyOtp, pending, error, otpHint } = useAuth()
 const router = useRouter()
 const session = useCookie<string | null>('commex_session')
 
@@ -11,117 +11,49 @@ if (session.value) {
   navigateTo('/dashboard')
 }
 
-type Mode = 'password' | 'otp'
-
-const mode = ref<Mode>('password')
-const showPassword = ref(false)
 const submitted = ref(false)
 const otpSent = ref(false)
 const otpCode = ref('')
 const otpInvalid = ref(false)
 const countdown = ref(0)
 const success = ref(false)
-const showRecovery = ref(false)
 const cardShaking = ref(false)
-const typed = ref('بدون واسطه، با اطمینان')
+const glareActive = ref(false)
+const glare = reactive({ gx: 50, gy: 14 })
 
 const form = reactive({
   phone: '',
-  password: '',
   remember: true,
 })
 
 const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
 const fa = (value: string | number) => String(value).replace(/[0-9]/g, (digit) => faDigits[Number(digit)]!)
 
-let timer: ReturnType<typeof setInterval> | null = null
+let countdownTimer: ReturnType<typeof setInterval> | null = null
 let shakeTimer: ReturnType<typeof setTimeout> | null = null
 let redirectTimer: ReturnType<typeof setTimeout> | null = null
 
-/* ---------------------------------------------------------------- tilt */
-const card = ref<HTMLElement | null>(null)
-const tilt = reactive({ rx: 0, ry: 0, gx: 50, gy: 20, active: false })
-
-const cardStyle = computed(() => ({
-  transform: tilt.active
-    ? `perspective(1400px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`
-    : 'none',
-  transition: tilt.active
-    ? 'transform 90ms linear'
-    : 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
-}))
-
 const glareStyle = computed<Record<string, string>>(() => ({
-  '--gx': `${tilt.gx}%`,
-  '--gy': `${tilt.gy}%`,
-  '--glare': tilt.active ? '1' : '0',
+  '--gx': `${glare.gx}%`,
+  '--gy': `${glare.gy}%`,
+  '--glare': glareActive.value ? '1' : '0',
 }))
 
 function onCardMove(event: PointerEvent) {
-  if (event.pointerType !== 'mouse') return
-  if (typeof window === 'undefined' || window.innerWidth < 1024) return
-
-  const element = card.value
-  if (!element) return
-
+  if (event.pointerType !== 'mouse' || typeof window === 'undefined' || window.innerWidth < 1024) return
+  const element = event.currentTarget as HTMLElement
   const rect = element.getBoundingClientRect()
-  const px = (event.clientX - rect.left) / rect.width
-  const py = (event.clientY - rect.top) / rect.height
-
-  tilt.ry = (px - 0.5) * 7
-  tilt.rx = -(py - 0.5) * 7
-  tilt.gx = px * 100
-  tilt.gy = py * 100
-  tilt.active = true
+  glare.gx = ((event.clientX - rect.left) / rect.width) * 100
+  glare.gy = ((event.clientY - rect.top) / rect.height) * 100
+  glareActive.value = true
 }
 
-function resetTilt() {
-  tilt.active = false
-  tilt.rx = 0
-  tilt.ry = 0
-  tilt.gx = 50
-  tilt.gy = 20
+function resetGlare() {
+  glareActive.value = false
+  glare.gx = 50
+  glare.gy = 14
 }
 
-/* ------------------------------------------------------------- typewriter */
-const phrases = ['بدون واسطه، با اطمینان', 'تسویهٔ شفاف ارز تجاری', 'از درخواست تا انتقال']
-const reducedMotion = ref(false)
-let phraseIndex = 0
-let charIndex = 0
-let deleting = false
-let typeTimer: ReturnType<typeof setTimeout> | null = null
-
-function typeStep() {
-  const phrase = phrases[phraseIndex] ?? ''
-
-  if (!deleting) {
-    charIndex += 1
-    typed.value = phrase.slice(0, charIndex)
-
-    if (charIndex >= phrase.length) {
-      deleting = true
-      typeTimer = setTimeout(typeStep, 2300)
-      return
-    }
-
-    typeTimer = setTimeout(typeStep, 55 + Math.random() * 45)
-    return
-  }
-
-  charIndex -= 1
-  typed.value = phrase.slice(0, charIndex)
-
-  if (charIndex <= 0) {
-    deleting = false
-    phraseIndex = (phraseIndex + 1) % phrases.length
-    typeTimer = setTimeout(typeStep, 380)
-    return
-  }
-
-  typeTimer = setTimeout(typeStep, 28)
-}
-
-/* ---------------------------------------------------------------- helpers */
 function toLatin(value: string) {
   return value
     .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
@@ -136,33 +68,27 @@ function normalizePhone(event: Event) {
 }
 
 const phoneValid = computed(() => /^09\d{9}$/.test(form.phone))
-const passwordValid = computed(() => form.password.length >= 6)
-const codeValid = computed(() => /^\d{4,6}$/.test(otpCode.value))
-const phoneLocked = computed(() => mode.value === 'otp' && otpSent.value)
+const codeValid = computed(() => /^\d{4}$/.test(otpCode.value))
+const phoneLocked = computed(() => otpSent.value)
+const canSubmit = computed(() => phoneValid.value && (!otpSent.value || codeValid.value))
 
 const fieldErrors = computed(() => {
-  if (!submitted.value) return { phone: '', password: '', code: '' }
+  if (!submitted.value) return { phone: '', code: '' }
 
   return {
     phone: phoneValid.value ? '' : 'شماره موبایل را به‌صورت ۰۹xxxxxxxxx وارد کنید.',
-    password: mode.value === 'password' && !passwordValid.value ? 'رمز عبور باید حداقل ۶ کاراکتر باشد.' : '',
-    code: mode.value === 'otp' && otpSent.value && !codeValid.value ? 'کد یکبار مصرف ۴ تا ۶ رقمی است.' : '',
+    code: otpSent.value && !codeValid.value ? 'کد یکبار مصرف باید دقیقاً ۴ رقم باشد.' : '',
   }
-})
-
-const canSubmit = computed(() => {
-  if (mode.value === 'password') return phoneValid.value && passwordValid.value
-  return phoneValid.value && otpSent.value && codeValid.value
 })
 
 const readiness = computed(() => {
-  if (mode.value === 'password') {
-    return Math.round((((phoneValid.value ? 1 : 0) + (passwordValid.value ? 1 : 0)) / 2) * 100)
+  if (!otpSent.value) {
+    return phoneValid.value ? 45 : 0
   }
-
-  if (!otpSent.value) return phoneValid.value ? 45 : 0
-  return Math.round(((phoneValid.value ? 0.35 : 0) + (codeValid.value ? 0.65 : 0)) * 100)
+  return Math.round(((phoneValid.value ? 0.25 : 0) + (codeValid.value ? 0.75 : 0)) * 100)
 })
+
+const step = computed(() => (otpSent.value ? 2 : 1))
 
 function shakeCard() {
   if (shakeTimer) clearTimeout(shakeTimer)
@@ -177,17 +103,17 @@ function shakeCard() {
 
 function startCountdown() {
   stopCountdown()
-  countdown.value = 90
-  timer = setInterval(() => {
+  countdown.value = 120
+  countdownTimer = setInterval(() => {
     countdown.value -= 1
     if (countdown.value <= 0) stopCountdown()
   }, 1000)
 }
 
 function stopCountdown() {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
   }
 }
 
@@ -195,16 +121,8 @@ function resetOtp() {
   otpSent.value = false
   otpCode.value = ''
   otpInvalid.value = false
-  stopCountdown()
-}
-
-function switchMode(next: Mode) {
-  if (mode.value === next) return
-  mode.value = next
-  error.value = null
   submitted.value = false
-  showRecovery.value = false
-  resetOtp()
+  stopCountdown()
 }
 
 async function handleSendOtp() {
@@ -226,32 +144,28 @@ async function handleSendOtp() {
   startCountdown()
 }
 
-async function submit() {
+async function handlePrimary() {
   submitted.value = true
+
+  if (!otpSent.value) {
+    await handleSendOtp()
+    return
+  }
+
   if (!canSubmit.value || pending.value || success.value) {
     if (!canSubmit.value) shakeCard()
     return
   }
 
-  let ok = false
-
-  if (mode.value === 'password') {
-    ok = await login({
-      mobile: form.phone,
-      password: form.password,
-      remember: form.remember,
-    })
-  } else {
-    otpInvalid.value = false
-    ok = await verifyOtp({
-      mobile: form.phone,
-      code: otpCode.value,
-      remember: form.remember,
-    })
-  }
+  otpInvalid.value = false
+  const ok = await verifyOtp({
+    mobile: form.phone,
+    code: otpCode.value,
+    remember: form.remember,
+  })
 
   if (!ok) {
-    if (mode.value === 'otp') otpInvalid.value = true
+    otpInvalid.value = true
     shakeCard()
     return
   }
@@ -262,28 +176,14 @@ async function submit() {
   }, 1150)
 }
 
-watch(
-  [() => form.phone, () => form.password, otpCode],
-  () => {
-    if (error.value) error.value = null
-  },
-)
-
-onMounted(() => {
-  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (!reducedMotion.value) {
-    charIndex = (phrases[0] ?? '').length
-    deleting = true
-    typeTimer = setTimeout(typeStep, 2400)
-  }
+watch([() => form.phone, otpCode], () => {
+  if (error.value) error.value = null
 })
 
 onBeforeUnmount(() => {
   stopCountdown()
   if (shakeTimer) clearTimeout(shakeTimer)
   if (redirectTimer) clearTimeout(redirectTimer)
-  if (typeTimer) clearTimeout(typeTimer)
 })
 </script>
 
@@ -291,144 +191,123 @@ onBeforeUnmount(() => {
   <div class="relative min-h-svh overflow-hidden bg-bg">
     <AuthBackdrop />
 
-    <div class="relative z-10 mx-auto flex min-h-svh w-full max-w-[1180px] flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))]">
+    <div class="relative z-10 mx-auto flex min-h-svh w-full max-w-[1280px] flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-7">
       <!-- سربرگ -->
-      <header class="anim-rise flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <BrandMark :size="34" />
-          <span class="wordmark text-[20px] font-extrabold leading-none">کامکس</span>
-        </div>
+      <header class="anim-rise flex items-center justify-between gap-3">
+        <NuxtLink to="/login" class="group flex items-center gap-2.5" aria-label="کامکس">
+          <BrandMark :size="36" animated />
+          <span class="wordmark text-[21px] font-extrabold leading-none">کامکس</span>
+          <span class="chip ms-1 hidden !h-[24px] !px-2.5 text-[9.5px] text-mute md:inline-flex">
+            سامانهٔ ارز تجاری
+          </span>
+        </NuxtLink>
 
         <div class="flex items-center gap-2">
-          <span class="chip hidden sm:inline-flex">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5 7.5-9.5V6L12 3Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            اتصال امن
-          </span>
-          <span class="chip">
+          <a
+            href="mailto:info@commex.app"
+            class="chip hidden !h-[32px] !px-3 text-[10.5px] transition hover:border-brand/25 hover:text-ink sm:inline-flex"
+          >
+            <AppIcon name="phone" :size="13" class="text-brand/80" />
+            پشتیبانی اختصاصی
+          </a>
+          <span class="chip !h-[32px] !px-3 text-[10.5px]">
             <span class="live-dot" />
-            پنل مشتریان
+            اتصال امن
           </span>
         </div>
       </header>
 
       <!-- بدنه -->
-      <main class="flex flex-1 items-center py-6 sm:py-8">
-        <div class="grid w-full items-center gap-9 lg:grid-cols-[minmax(0,1fr)_432px] lg:gap-14">
-          <!-- ستون معرفی -->
-          <section class="anim-rise hidden lg:block" style="animation-delay: 0.08s">
-            <span class="eyebrow">درگاه تسویهٔ ارز تجاری</span>
-
-            <h1 class="mt-4 text-[40px] font-extrabold leading-[1.42] text-ink xl:text-[46px]">
-              بازار ارز تجاری،
-              <span class="headline-gradient mt-1 block min-h-[1.45em]">
-                {{ typed }}<span class="caret" />
-              </span>
-            </h1>
-
-            <p class="mt-3 max-w-[48ch] text-[13.5px] leading-8 text-mute">
-              ثبت درخواست خرید و فروش، تطبیق با طرف مقابل معتبر و تسویهٔ شفاف؛ همه در یک مسیر امن و قابل پیگیری برای واردکنندگان و صادرکنندگان.
-            </p>
-
-            <div class="mt-6 max-w-[520px]">
-              <MarketPulse />
-            </div>
-
-            <div class="mt-4 grid max-w-[520px] grid-cols-3 gap-2.5">
-              <div class="rounded-[14px] border border-white/10 bg-white/[0.025] px-3 py-2.5 text-center transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
-                <p class="text-[15px] font-extrabold text-ink">۲۴/۷</p>
-                <p class="mt-0.5 text-[10px] text-faint">دسترسی به پنل</p>
-              </div>
-              <div class="rounded-[14px] border border-white/10 bg-white/[0.025] px-3 py-2.5 text-center transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
-                <p class="text-[15px] font-extrabold text-ink">۳ گام</p>
-                <p class="mt-0.5 text-[10px] text-faint">تا تسویهٔ نهایی</p>
-              </div>
-              <div class="rounded-[14px] border border-white/10 bg-white/[0.025] px-3 py-2.5 text-center transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
-                <p class="text-[15px] font-extrabold text-ink">۲ لایه</p>
-                <p class="mt-0.5 text-[10px] text-faint">احراز هویت</p>
-              </div>
-            </div>
-
-            <div class="mt-5 flex flex-wrap items-center gap-2">
-              <span class="chip">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="10.5" width="16" height="10.5" rx="3" />
-                  <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-                </svg>
-                رمزنگاری سرتاسری
-              </span>
-              <span class="chip">پیگیری لحظه‌ای درخواست</span>
-              <span class="chip">پشتیبانی اختصاصی</span>
-            </div>
-          </section>
-
-          <!-- ستون فرم -->
-          <div class="anim-rise mx-auto w-full max-w-[440px]" style="animation-delay: 0.16s">
-            <div class="mb-5 text-center lg:hidden">
-              <span class="eyebrow">بازار ارز تجاری</span>
-              <p class="headline-gradient mt-2 text-[21px] font-extrabold leading-8">
-                {{ typed }}<span class="caret" />
+      <main class="flex flex-1 items-center py-7 sm:py-9">
+        <div class="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_456px] lg:gap-16 xl:gap-20">
+          <!-- ستون ورود -->
+          <section class="anim-rise order-1 mx-auto w-full max-w-[460px] lg:order-2" style="animation-delay: 0.06s">
+            <div class="mb-5 lg:hidden">
+              <span class="eyebrow">درگاه امن ارز تجاری</span>
+              <h2 class="mt-2 text-[25px] font-extrabold leading-[1.5] text-ink">
+                ورود حرفه‌ای به
+                <span class="headline-gradient">بازار ارز تجاری</span>
+              </h2>
+              <p class="mt-1.5 text-[11.5px] leading-6 text-mute">
+                با شماره موبایل و کد یکبارمصرف ۴ رقمی، در چند ثانیه وارد حساب خود شوید.
               </p>
             </div>
 
-            <section
-              ref="card"
+            <div
               class="relative"
-              :style="cardStyle"
               @pointermove="onCardMove"
-              @pointerleave="resetTilt"
+              @pointerleave="resetGlare"
             >
+              <span class="pointer-events-none absolute -inset-3 rounded-[34px] bg-brand/[0.045] blur-2xl" aria-hidden="true" />
+
               <div
-                class="glass-card auth-card"
+                class="glass-card auth-card relative overflow-hidden rounded-[26px]"
                 :class="{ 'card-shake': cardShaking }"
                 :style="glareStyle"
               >
-                <span class="absolute inset-x-6 top-0 z-10 h-[2px] overflow-hidden rounded-full bg-brand/10" aria-hidden="true">
+                <span class="absolute inset-x-8 top-0 z-10 h-[2px] overflow-hidden rounded-full bg-brand/10" aria-hidden="true">
                   <span class="accent-sweep block h-full w-1/2 rounded-full bg-[linear-gradient(90deg,transparent,#62f9fc,#eafeff,#62f9fc,transparent)] opacity-80" />
                 </span>
 
                 <div class="relative z-10 p-5 sm:p-7">
-                  <div class="text-center">
-                    <h2 class="text-[21px] font-extrabold leading-8 text-ink">ورود به حساب کاربری</h2>
-                    <p class="mt-1 text-[12.5px] text-mute">برای ادامه، اطلاعات حساب خود را وارد کنید.</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/[0.06] px-2.5 py-1 text-[9.5px] font-semibold text-brand/90">
+                      <AppIcon name="lock" :size="11" />
+                      ورود امن
+                    </span>
+                    <span class="text-[9.5px] text-faint">بدون رمز عبور</span>
                   </div>
 
-                  <!-- انتخاب روش ورود -->
-                  <div class="relative mt-5 grid grid-cols-2 rounded-[14px] border border-white/10 bg-well p-1">
-                    <span
-                      class="mode-thumb"
-                      :style="{ insetInlineStart: mode === 'password' ? '4px' : '50%' }"
-                      aria-hidden="true"
-                    />
-                    <button
-                      type="button"
-                      class="relative z-10 h-10 rounded-[10px] text-[12.5px] font-bold transition-colors duration-300"
-                      :class="mode === 'password' ? 'text-ink' : 'text-mute hover:text-ink'"
-                      @click="switchMode('password')"
+                  <h1 class="mt-4 text-[23px] font-extrabold leading-9 text-ink">ورود به حساب تجاری</h1>
+                  <p class="mt-1 text-[11.5px] leading-6 text-mute">
+                    برای ادامه، شمارهٔ موبایل ثبت‌شده در سامانه را وارد کنید.
+                  </p>
+
+                  <!-- گام‌ها -->
+                  <div class="mt-5 grid grid-cols-2 gap-2 rounded-[15px] border border-white/[0.07] bg-white/[0.02] p-1.5">
+                    <div
+                      class="flex items-center gap-2 rounded-[11px] px-2.5 py-2 transition duration-300"
+                      :class="step === 1 ? 'bg-brand/[0.06]' : ''"
                     >
-                      رمز عبور
-                    </button>
-                    <button
-                      type="button"
-                      class="relative z-10 h-10 rounded-[10px] text-[12.5px] font-bold transition-colors duration-300"
-                      :class="mode === 'otp' ? 'text-ink' : 'text-mute hover:text-ink'"
-                      @click="switchMode('otp')"
+                      <span
+                        class="grid size-6 shrink-0 place-items-center rounded-full border text-[10px] font-extrabold transition"
+                        :class="step === 1 ? 'border-brand/35 bg-brand/10 text-brand' : 'border-ok/25 bg-ok/10 text-ok'"
+                      >
+                        <AppIcon v-if="step > 1" name="check" :size="10" :stroke-width="3" />
+                        <template v-else>۱</template>
+                      </span>
+                      <div class="min-w-0">
+                        <p class="truncate text-[10px] font-bold text-ink">شماره موبایل</p>
+                        <p class="truncate text-[8.5px] text-faint">{{ otpSent ? 'ثبت شد' : 'در حال انجام' }}</p>
+                      </div>
+                    </div>
+
+                    <div
+                      class="flex items-center gap-2 rounded-[11px] px-2.5 py-2 transition duration-300"
+                      :class="step === 2 ? 'bg-brand/[0.06]' : ''"
                     >
-                      کد یکبار مصرف
-                    </button>
+                      <span
+                        class="grid size-6 shrink-0 place-items-center rounded-full border text-[10px] font-extrabold transition"
+                        :class="step === 2 ? 'border-brand/35 bg-brand/10 text-brand' : 'border-white/10 text-faint'"
+                      >
+                        ۲
+                      </span>
+                      <div class="min-w-0">
+                        <p class="truncate text-[10px] font-bold" :class="step === 2 ? 'text-ink' : 'text-mute'">تأیید کد</p>
+                        <p class="truncate text-[8.5px] text-faint">{{ otpSent ? 'کد ۴ رقمی' : 'مرحلهٔ بعد' }}</p>
+                      </div>
+                    </div>
                   </div>
 
-                  <form class="mt-4 space-y-3.5" novalidate @submit.prevent="submit">
+                  <form class="mt-4 space-y-3.5" novalidate @submit.prevent="handlePrimary">
                     <!-- موبایل -->
                     <div>
-                      <div class="mb-2 flex items-center justify-between">
-                        <label for="phone" class="block text-[12px] font-semibold text-mute">شماره موبایل</label>
+                      <div class="mb-2 flex items-center justify-between gap-2">
+                        <label for="phone" class="block text-[11.5px] font-semibold text-mute">شماره موبایل</label>
                         <button
                           v-if="phoneLocked"
                           type="button"
-                          class="text-[11px] font-semibold text-brand/90 transition hover:text-brand"
+                          class="text-[10.5px] font-semibold text-brand/90 transition hover:text-brand"
                           @click="resetOtp"
                         >
                           ویرایش شماره
@@ -436,19 +315,16 @@ onBeforeUnmount(() => {
                       </div>
 
                       <div
-                        class="field field-wrap flex items-center gap-2 !px-0 transition"
-                        :class="{ 'is-invalid': fieldErrors.phone, 'opacity-60': phoneLocked }"
+                        class="field field-wrap flex h-[54px] items-center gap-2 !px-0 transition"
+                        :class="{ 'is-invalid': fieldErrors.phone, 'opacity-65': phoneLocked }"
                       >
                         <span class="ps-4 text-faint" aria-hidden="true">
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="6" y="2.5" width="12" height="19" rx="3" />
-                            <path d="M10.5 18.5h3" />
-                          </svg>
+                          <AppIcon name="phone" :size="17" />
                         </span>
                         <input
                           id="phone"
                           :value="form.phone"
-                          class="h-full min-w-0 flex-1 bg-transparent pe-2 text-[15px] text-ink outline-none placeholder:text-faint disabled:cursor-not-allowed"
+                          class="h-full min-w-0 flex-1 bg-transparent pe-4 text-[15px] font-semibold text-ink outline-none placeholder:text-faint disabled:cursor-not-allowed"
                           style="direction: ltr; text-align: left"
                           type="tel"
                           inputmode="numeric"
@@ -459,121 +335,64 @@ onBeforeUnmount(() => {
                           @input="normalizePhone"
                         >
                       </div>
-                      <p v-if="fieldErrors.phone" class="mt-2 text-[11.5px] text-bad">{{ fieldErrors.phone }}</p>
-                    </div>
-
-                    <!-- رمز عبور -->
-                    <div v-if="mode === 'password'">
-                      <div class="mb-2 flex items-center justify-between">
-                        <label for="password" class="block text-[12px] font-semibold text-mute">رمز عبور</label>
-                        <button
-                          type="button"
-                          class="text-[11.5px] font-semibold text-brand/90 transition hover:text-brand"
-                          :aria-expanded="showRecovery"
-                          @click="showRecovery = !showRecovery"
-                        >
-                          فراموشی رمز؟
-                        </button>
-                      </div>
-
-                      <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 start-4 grid place-items-center text-faint" aria-hidden="true">
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="4" y="10.5" width="16" height="10.5" rx="3" />
-                            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-                          </svg>
-                        </span>
-                        <input
-                          id="password"
-                          v-model="form.password"
-                          class="field ps-11 pe-12"
-                          :class="{ 'is-invalid': fieldErrors.password }"
-                          :type="showPassword ? 'text' : 'password'"
-                          autocomplete="current-password"
-                          placeholder="••••••••"
-                        >
-                        <button
-                          type="button"
-                          class="absolute inset-y-0 end-2 my-auto grid size-9 place-items-center rounded-[9px] text-faint transition hover:bg-white/5 hover:text-ink"
-                          :aria-label="showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'"
-                          @click="showPassword = !showPassword"
-                        >
-                          <svg v-if="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-                            <circle cx="12" cy="12" r="2.8" />
-                          </svg>
-                          <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 3l18 18" />
-                            <path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.1 2.8M6.6 7.7A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1.5 0 2.9-.4 4.1-1" />
-                          </svg>
-                        </button>
-                      </div>
-                      <p v-if="fieldErrors.password" class="mt-2 text-[11.5px] text-bad">{{ fieldErrors.password }}</p>
-
-                      <Transition name="collapse">
-                        <div v-if="showRecovery" class="overflow-hidden">
-                          <div class="mt-3 rounded-[12px] border border-white/10 bg-well/80 px-3.5 py-3 text-[11.5px] leading-6 text-mute">
-                            برای بازیابی رمز عبور، با پشتیبانی کامکس در ارتباط باشید:
-                            <a href="mailto:info@commex.app" class="font-semibold text-brand/90 transition hover:text-brand">info@commex.app</a>
-                          </div>
-                        </div>
-                      </Transition>
-                    </div>
-
-                    <!-- کد یکبار مصرف -->
-                    <div v-else>
-                      <div class="mb-2 flex items-center justify-between">
-                        <label for="code" class="block text-[12px] font-semibold text-mute">کد یکبار مصرف</label>
-                        <button
-                          v-if="otpSent"
-                          type="button"
-                          class="text-[11.5px] font-semibold transition"
-                          :class="countdown > 0 || pending ? 'text-faint' : 'text-brand/90 hover:text-brand'"
-                          :disabled="countdown > 0 || pending"
-                          @click="handleSendOtp"
-                        >
-                          {{ countdown > 0 ? `ارسال مجدد تا ${fa(countdown)} ثانیه` : 'ارسال مجدد کد' }}
-                        </button>
-                      </div>
-
-                      <template v-if="otpSent">
-                        <OtpInput
-                          v-model="otpCode"
-                          :invalid="otpInvalid"
-                          :disabled="pending"
-                          @update:model-value="otpInvalid = false"
-                        />
-                        <p v-if="fieldErrors.code" class="mt-2 text-[11.5px] text-bad">{{ fieldErrors.code }}</p>
-                        <div v-else class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-faint">
-                          <span>کد به شمارهٔ <span class="num">{{ fa(form.phone) }}</span> ارسال شد.</span>
-                          <span v-if="otpHint" class="chip !h-[22px] !px-2 text-[10px] text-brand">
-                            کد آزمایشی: <span class="num">{{ fa(otpHint) }}</span>
-                          </span>
-                        </div>
-                      </template>
-
-                      <button
-                        v-else
-                        type="button"
-                        class="btn btn-ghost w-full"
-                        :disabled="pending"
-                        @click="handleSendOtp"
-                      >
-                        <svg v-if="pending" class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
-                          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-                        </svg>
-                        <template v-else>ارسال کد به شماره موبایل</template>
-                      </button>
-
-                      <p class="mt-2 text-[10.5px] leading-5 text-faint">
-                        کد پیامک‌شده ۴ تا ۶ رقمی است و چند دقیقه اعتبار دارد.
+                      <p v-if="fieldErrors.phone" class="mt-1.5 text-[10.5px] text-bad">{{ fieldErrors.phone }}</p>
+                      <p v-else class="mt-1.5 text-[9.5px] leading-5 text-faint">
+                        کد تأیید فقط به همین شماره ارسال می‌شود.
                       </p>
                     </div>
 
+                    <!-- کد یکبار مصرف -->
+                    <Transition name="collapse">
+                      <div v-if="otpSent" class="overflow-hidden">
+                        <div class="rounded-[16px] border border-white/[0.08] bg-white/[0.02] p-3.5">
+                          <div class="mb-3 flex items-center justify-between gap-2">
+                            <div>
+                              <p class="text-[11.5px] font-bold text-ink">کد یکبار مصرف</p>
+                              <p class="mt-0.5 text-[9.5px] text-faint">کد ۴ رقمی پیامک‌شده را وارد کنید.</p>
+                            </div>
+                            <span class="rounded-md border border-brand/20 bg-brand/[0.06] px-2 py-1 text-[8.5px] font-semibold text-brand/90">
+                              ۴ رقم
+                            </span>
+                          </div>
+
+                          <OtpInput
+                            v-model="otpCode"
+                            :length="4"
+                            :invalid="otpInvalid"
+                            :disabled="pending"
+                            @update:model-value="otpInvalid = false"
+                          />
+
+                          <p v-if="fieldErrors.code" class="mt-2 text-[10.5px] text-bad">{{ fieldErrors.code }}</p>
+
+                          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[9.5px] text-faint">
+                            <span>
+                              ارسال به <span class="num font-semibold text-mute">{{ fa(form.phone) }}</span>
+                            </span>
+                            <button
+                              type="button"
+                              class="font-semibold transition"
+                              :class="countdown > 0 || pending ? 'text-faint' : 'text-brand/90 hover:text-brand'"
+                              :disabled="countdown > 0 || pending"
+                              @click="handleSendOtp"
+                            >
+                              {{ countdown > 0 ? `ارسال مجدد تا ${fa(countdown)} ثانیه` : 'ارسال مجدد کد' }}
+                            </button>
+                          </div>
+
+                          <span v-if="otpHint" class="mt-2.5 inline-flex items-center gap-1.5 rounded-md border border-brand/20 bg-brand/[0.06] px-2 py-1 text-[9px] text-brand/90">
+                            کد آزمایشی: <span class="num">{{ fa(otpHint) }}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </Transition>
+
                     <!-- مرا به خاطر بسپار -->
-                    <div class="flex items-center justify-between gap-3">
-                      <span class="text-[12px] text-mute">مرا به خاطر بسپار</span>
+                    <div class="flex items-center justify-between gap-3 rounded-[12px] border border-white/[0.06] bg-white/[0.015] px-3.5 py-2.5">
+                      <div>
+                        <p class="text-[10.5px] font-semibold text-mute">مرا به خاطر بسپار</p>
+                        <p class="text-[8.5px] text-faint">نشست شما روی این دستگاه باز می‌ماند.</p>
+                      </div>
                       <button
                         type="button"
                         class="switch"
@@ -589,20 +408,17 @@ onBeforeUnmount(() => {
                     <Transition name="collapse">
                       <div
                         v-if="error"
-                        class="flex items-start gap-2 rounded-[12px] border border-bad/30 bg-bad/[0.08] px-3.5 py-3 text-[12px] leading-6 text-bad"
+                        class="flex items-start gap-2 rounded-[12px] border border-bad/30 bg-bad/[0.08] px-3.5 py-3 text-[11px] leading-6 text-bad"
                         role="alert"
                       >
-                        <svg class="mt-1 shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                          <circle cx="12" cy="12" r="9" />
-                          <path d="M12 7.5v5.5M12 16.5h.01" />
-                        </svg>
+                        <AppIcon name="alert" :size="14" class="mt-0.5 shrink-0" />
                         {{ error }}
                       </div>
                     </Transition>
 
                     <button
                       type="submit"
-                      class="btn btn-primary btn-shine relative w-full"
+                      class="btn btn-primary btn-shine relative h-[52px] w-full"
                       :disabled="pending || success"
                     >
                       <span class="btn-progress" :style="{ width: `${readiness}%` }" aria-hidden="true" />
@@ -611,34 +427,30 @@ onBeforeUnmount(() => {
                         <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
                       </svg>
                       <template v-else>
-                        <span>{{ mode === 'password' ? 'ورود به پنل' : 'تأیید و ورود' }}</span>
-                        <svg class="arrow-nudge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M19 12H5" />
-                          <path d="m12 19-7-7 7-7" />
-                        </svg>
+                        <span>{{ otpSent ? 'تأیید و ورود' : 'دریافت کد ورود' }}</span>
+                        <AppIcon name="arrow-left" :size="15" class="arrow-nudge" />
                       </template>
                     </button>
+
+                    <p class="text-center text-[9px] leading-5 text-faint">
+                      با ورود، <a href="#" class="text-mute transition hover:text-brand">قوانین و مقررات</a> و
+                      <a href="#" class="text-mute transition hover:text-brand">سیاست حریم خصوصی</a> کامکس را می‌پذیرید.
+                    </p>
                   </form>
 
                   <div class="my-4 flex items-center gap-3">
                     <span class="hairline flex-1" />
-                    <span class="text-[10.5px] text-faint">امنیت و اعتماد</span>
+                    <span class="text-[9.5px] text-faint">امنیت و اعتماد</span>
                     <span class="hairline flex-1" />
                   </div>
 
-                  <div class="flex flex-wrap items-center justify-center gap-2">
-                    <span class="chip">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="4" y="10.5" width="16" height="10.5" rx="3" />
-                        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-                      </svg>
-                      اتصال رمزنگاری‌شده
+                  <div class="grid grid-cols-2 gap-2">
+                    <span class="flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] bg-white/[0.02] px-2.5 py-2 text-[9.5px] text-mute">
+                      <AppIcon name="lock" :size="12" class="text-brand/80" />
+                      رمزنگاری سرتاسری
                     </span>
-                    <span class="chip">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5 7.5-9.5V6L12 3Z" />
-                        <path d="m9 12 2 2 4-4" />
-                      </svg>
+                    <span class="flex items-center gap-1.5 rounded-[10px] border border-white/[0.07] bg-white/[0.02] px-2.5 py-2 text-[9.5px] text-mute">
+                      <AppIcon name="shield" :size="12" class="text-ok/80" />
                       احراز هویت دو مرحله‌ای
                     </span>
                   </div>
@@ -648,41 +460,126 @@ onBeforeUnmount(() => {
                 <Transition name="success">
                   <div
                     v-if="success"
-                    class="absolute inset-0 z-40 grid place-items-center rounded-[28px] bg-[#07080a]/85 backdrop-blur-md"
+                    class="absolute inset-0 z-40 grid place-items-center rounded-[26px] bg-[#07080a]/88 backdrop-blur-md"
                   >
                     <div class="text-center">
                       <div class="success-ring mx-auto">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#46d993" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="m5 12.5 4.2 4.2L19 7" />
-                        </svg>
+                        <AppIcon name="check" :size="34" class="text-ok" :stroke-width="2.6" />
                       </div>
                       <p class="mt-4 text-[16px] font-extrabold text-ink">ورود موفق</p>
-                      <p class="mt-1 text-[12px] text-mute">در حال انتقال به داشبورد…</p>
+                      <p class="mt-1 text-[11.5px] text-mute">در حال انتقال به داشبورد…</p>
                     </div>
                   </div>
                 </Transition>
               </div>
-            </section>
+            </div>
 
-            <p class="mb-1 mt-3 text-center text-[11.5px] leading-6 text-faint">
+            <p class="mt-4 text-center text-[10.5px] leading-6 text-faint">
               حساب تجاری ندارید؟
               <a href="mailto:info@commex.app" class="font-semibold text-brand/90 transition hover:text-brand">درخواست افتتاح حساب</a>
             </p>
-          </div>
+
+            <div class="mt-3 grid grid-cols-3 gap-2 lg:hidden">
+              <div class="rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-2 py-2 text-center">
+                <p class="text-[11px] font-extrabold text-ink">۲۴/۷</p>
+                <p class="mt-0.5 text-[8.5px] text-faint">دسترسی به پنل</p>
+              </div>
+              <div class="rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-2 py-2 text-center">
+                <p class="text-[11px] font-extrabold text-ink">۴ رقم</p>
+                <p class="mt-0.5 text-[8.5px] text-faint">کد ورود</p>
+              </div>
+              <div class="rounded-[12px] border border-white/[0.07] bg-white/[0.02] px-2 py-2 text-center">
+                <p class="text-[11px] font-extrabold text-ink">۳ گام</p>
+                <p class="mt-0.5 text-[8.5px] text-faint">تا تسویه</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ستون معرفی -->
+          <section class="anim-rise order-2 hidden flex-col lg:order-1 lg:flex" style="animation-delay: 0.14s">
+            <span class="eyebrow">اکوسیستم معاملات ارز تجاری</span>
+
+            <h2 class="mt-4 max-w-[22ch] text-[34px] font-extrabold leading-[1.5] text-ink xl:text-[40px]">
+              تجارت ارز،
+              <span class="headline-gradient mt-1 block">شفاف، امن و قابل اتکا</span>
+            </h2>
+
+            <p class="mt-3 max-w-[52ch] text-[12.5px] leading-8 text-mute">
+              از ثبت درخواست عرضه و تقاضا تا بررسی کارشناسی و تسویهٔ نهایی؛ همهٔ مراحل در یک مسیر یکپارچه، با گزارش لحظه‌ای و کنترل‌های امنیتی.
+            </p>
+
+            <div class="mt-6 grid max-w-[560px] grid-cols-3 gap-2.5">
+              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+                <div class="flex items-center gap-1.5 text-brand/90">
+                  <AppIcon name="clock" :size="14" />
+                  <p class="text-[13px] font-extrabold text-ink">۲۴/۷</p>
+                </div>
+                <p class="mt-1 text-[9.5px] text-faint">پایش و دسترسی</p>
+              </div>
+              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+                <div class="flex items-center gap-1.5 text-ok/90">
+                  <AppIcon name="shield" :size="14" />
+                  <p class="text-[13px] font-extrabold text-ink">۴ لایه</p>
+                </div>
+                <p class="mt-1 text-[9.5px] text-faint">کنترل امنیتی</p>
+              </div>
+              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+                <div class="flex items-center gap-1.5 text-sell/90">
+                  <AppIcon name="trend" :size="14" />
+                  <p class="text-[13px] font-extrabold text-ink">۱۰۰٪</p>
+                </div>
+                <p class="mt-1 text-[9.5px] text-faint">پیگیری پرونده</p>
+              </div>
+            </div>
+
+            <div class="mt-5 max-w-[560px]">
+              <MarketPulse />
+            </div>
+
+            <div class="mt-5 grid max-w-[560px] gap-2">
+              <div class="flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
+                <span class="grid size-8 shrink-0 place-items-center rounded-[10px] border border-buy/20 bg-buy/[0.06] text-buy">
+                  <AppIcon name="users" :size="14" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[10.5px] font-bold text-ink">حساب‌های تجاری احرازشده</p>
+                  <p class="text-[9px] text-faint">ورود امن با مالکیت شمارهٔ موبایل</p>
+                </div>
+                <AppIcon name="check" :size="13" class="ms-auto text-ok/80" />
+              </div>
+              <div class="flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
+                <span class="grid size-8 shrink-0 place-items-center rounded-[10px] border border-brand/20 bg-brand/[0.06] text-brand">
+                  <AppIcon name="files" :size="14" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[10.5px] font-bold text-ink">مسیر قابل پیگیری برای هر درخواست</p>
+                  <p class="text-[9px] text-faint">از ثبت تا تأیید و تسویه</p>
+                </div>
+                <AppIcon name="check" :size="13" class="ms-auto text-ok/80" />
+              </div>
+            </div>
+
+            <div class="mt-5 flex max-w-[560px] items-start gap-2.5 rounded-[14px] border border-brand/15 bg-brand/[0.035] px-3.5 py-3">
+              <AppIcon name="info" :size="14" class="mt-0.5 shrink-0 text-brand/80" />
+              <p class="text-[9.5px] leading-6 text-mute">
+                برای ورود فقط به کد یکبارمصرف ۴ رقمی نیاز دارید. رمز عبور فعلاً در سامانه فعال نیست.
+              </p>
+            </div>
+          </section>
         </div>
       </main>
 
       <!-- پانویس -->
-      <footer class="anim-fade flex flex-col items-center gap-2 text-center" style="animation-delay: 0.4s">
-        <div class="flex items-center gap-2 text-[10.5px] text-faint">
+      <footer class="anim-fade flex flex-col items-center gap-2 text-center" style="animation-delay: 0.3s">
+        <div class="flex items-center gap-2 text-[9.5px] text-faint">
           <span>© ۱۴۰۵ کامکس</span>
           <span class="size-1 rounded-full bg-white/20" />
           <span>بازار عرضه و تقاضای ارز تجاری</span>
         </div>
-        <div class="flex items-center gap-4 text-[10.5px] text-faint/80">
+        <div class="flex items-center gap-4 text-[9.5px] text-faint/80">
           <a href="#" class="transition hover:text-mute">قوانین و مقررات</a>
           <a href="#" class="transition hover:text-mute">حریم خصوصی</a>
-          <a href="#" class="transition hover:text-mute">پشتیبانی</a>
+          <a href="mailto:info@commex.app" class="transition hover:text-mute">پشتیبانی</a>
         </div>
       </footer>
     </div>

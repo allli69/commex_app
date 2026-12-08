@@ -32,6 +32,6 @@ export default defineEventHandler(async (event) => {
     message: result?.message || 'کد ورود ارسال شد.',
     // فقط در محیط‌هایی که API خودش کد را برمی‌گرداند (local/testing).
     hint: code,
-    length: typeof result?.data?.length === 'number' ? result.data.length : null,
+    length: typeof result?.data?.length === 'number' ? result.data.length : 4,
   }
 })

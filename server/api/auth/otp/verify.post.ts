@@ -24,6 +24,14 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  if (code.length !== 4) {
+    throw createError({
+      statusCode: 422,
+      statusMessage: 'کد یکبار مصرف باید دقیقاً ۴ رقم باشد.',
+      data: { message: 'کد یکبار مصرف باید دقیقاً ۴ رقم باشد.' },
+    })
+  }
+
   const result = await callAuthApi<VerifyResponse>(event, '/api/v1/auth/otp/verify', {
     method: 'POST',
     body: { mobile, code },
