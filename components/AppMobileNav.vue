@@ -48,7 +48,7 @@ function isActive(to: string) {
 </script>
 
 <template>
-  <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-[#07080af2] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+  <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
     <div class="mx-auto grid max-w-[520px] grid-cols-4 px-2">
       <template v-for="item in items" :key="item.label">
         <button

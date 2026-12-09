@@ -20,11 +20,21 @@ const success = ref(false)
 const cardShaking = ref(false)
 const glareActive = ref(false)
 const glare = reactive({ gx: 50, gy: 14 })
+const tilt = reactive({ rx: 0, ry: 0 })
 
 const form = reactive({
   phone: '',
   remember: true,
 })
+
+const tickerItems = [
+  { code: 'USD', label: 'دلار آمریکا' },
+  { code: 'EUR', label: 'یورو' },
+  { code: 'AED', label: 'درهم امارات' },
+  { code: 'TRY', label: 'لیر ترکیه' },
+  { code: 'CNY', label: 'یوآن چین' },
+  { code: 'GOLD', label: 'طلای ۱۸ عیار' },
+]
 
 const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
 const fa = (value: string | number) => String(value).replace(/[0-9]/g, (digit) => faDigits[Number(digit)]!)
@@ -33,25 +43,35 @@ let countdownTimer: ReturnType<typeof setInterval> | null = null
 let shakeTimer: ReturnType<typeof setTimeout> | null = null
 let redirectTimer: ReturnType<typeof setTimeout> | null = null
 
-const glareStyle = computed<Record<string, string>>(() => ({
+const cardStyle = computed<Record<string, string>>(() => ({
   '--gx': `${glare.gx}%`,
   '--gy': `${glare.gy}%`,
   '--glare': glareActive.value ? '1' : '0',
+  '--tilt-x': `${tilt.rx.toFixed(2)}deg`,
+  '--tilt-y': `${tilt.ry.toFixed(2)}deg`,
 }))
 
 function onCardMove(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || typeof window === 'undefined' || window.innerWidth < 1024) return
   const element = event.currentTarget as HTMLElement
   const rect = element.getBoundingClientRect()
-  glare.gx = ((event.clientX - rect.left) / rect.width) * 100
-  glare.gy = ((event.clientY - rect.top) / rect.height) * 100
+  const px = (event.clientX - rect.left) / rect.width
+  const py = (event.clientY - rect.top) / rect.height
+
+  glare.gx = px * 100
+  glare.gy = py * 100
   glareActive.value = true
+
+  tilt.ry = (px - 0.5) * 5.4
+  tilt.rx = (0.5 - py) * 4.6
 }
 
 function resetGlare() {
   glareActive.value = false
   glare.gx = 50
   glare.gy = 14
+  tilt.rx = 0
+  tilt.ry = 0
 }
 
 function toLatin(value: string) {
@@ -217,6 +237,42 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
+      <!-- نوار شاخص بازار -->
+      <div
+        class="ticker anim-fade mt-4 flex items-center gap-3 overflow-hidden rounded-full border border-white/[0.06] bg-white/[0.018] py-1.5 pe-3 ps-3.5"
+        style="animation-delay: 0.18s"
+      >
+        <span class="live-dot shrink-0" />
+        <span class="hidden shrink-0 items-center gap-1 text-[9px] font-bold text-faint sm:inline-flex">
+          ارزهای قابل معامله
+        </span>
+        <span class="hidden h-4 w-px shrink-0 bg-white/10 sm:block" />
+
+        <div class="ticker-mask relative min-w-0 flex-1 overflow-hidden" dir="ltr">
+          <div class="ticker-track flex w-max items-center">
+            <div
+              v-for="copy in 2"
+              :key="copy"
+              class="flex items-center gap-6 pe-6"
+              :aria-hidden="copy === 2 ? 'true' : undefined"
+            >
+              <span
+                v-for="item in tickerItems"
+                :key="`${copy}-${item.code}`"
+                class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[9.5px] text-mute"
+                dir="rtl"
+              >
+                <span class="rounded border border-white/10 bg-white/[0.03] px-1.5 py-px font-mono text-[8px] font-bold tracking-wide text-ink/80">
+                  {{ item.code }}
+                </span>
+                <span class="text-faint">{{ item.label }}</span>
+                <span class="h-3 w-px bg-white/[0.07]" />
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- بدنه -->
       <main class="flex flex-1 items-center py-7 sm:py-9">
         <div class="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_456px] lg:gap-16 xl:gap-20">
@@ -238,15 +294,20 @@ onBeforeUnmount(() => {
               @pointermove="onCardMove"
               @pointerleave="resetGlare"
             >
-              <span class="pointer-events-none absolute -inset-3 rounded-[34px] bg-brand/[0.045] blur-2xl" aria-hidden="true" />
+              <span class="pointer-events-none absolute -inset-6 rounded-[40px] bg-[radial-gradient(circle_at_50%_0%,rgba(98,249,252,0.11),transparent_62%)] blur-2xl" aria-hidden="true" />
+              <span class="auth-ring" aria-hidden="true" />
 
               <div
                 class="glass-card auth-card relative overflow-hidden rounded-[26px]"
                 :class="{ 'card-shake': cardShaking }"
-                :style="glareStyle"
+                :style="cardStyle"
               >
+                <span class="auth-grid" aria-hidden="true" />
+                <span class="auth-glow" aria-hidden="true" />
+                <span class="auth-scanline" aria-hidden="true" />
+
                 <span class="absolute inset-x-8 top-0 z-10 h-[2px] overflow-hidden rounded-full bg-brand/10" aria-hidden="true">
-                  <span class="accent-sweep block h-full w-1/2 rounded-full bg-[linear-gradient(90deg,transparent,#62f9fc,#eafeff,#62f9fc,transparent)] opacity-80" />
+                  <span class="accent-sweep block h-full w-1/2 rounded-full bg-[linear-gradient(90deg,transparent,var(--color-brand),#ffffff,var(--color-brand),transparent)] opacity-80" />
                 </span>
 
                 <div class="relative z-10 p-5 sm:p-7">
@@ -315,16 +376,16 @@ onBeforeUnmount(() => {
                       </div>
 
                       <div
-                        class="field field-wrap flex h-[54px] items-center gap-2 !px-0 transition"
+                        class="field field-wrap flex h-[56px] items-center !px-0 transition"
                         :class="{ 'is-invalid': fieldErrors.phone, 'opacity-65': phoneLocked }"
                       >
-                        <span class="ps-4 text-faint" aria-hidden="true">
+                        <span class="grid h-full w-[46px] shrink-0 place-items-center border-e border-white/[0.06] text-faint" aria-hidden="true">
                           <AppIcon name="phone" :size="17" />
                         </span>
                         <input
                           id="phone"
                           :value="form.phone"
-                          class="h-full min-w-0 flex-1 bg-transparent pe-4 text-[15px] font-semibold text-ink outline-none placeholder:text-faint disabled:cursor-not-allowed"
+                          class="h-full min-w-0 flex-1 bg-transparent px-4 text-[15px] font-semibold tabular-nums tracking-[0.05em] text-ink outline-none placeholder:tracking-normal placeholder:text-faint disabled:cursor-not-allowed"
                           style="direction: ltr; text-align: left"
                           type="tel"
                           inputmode="numeric"
@@ -460,7 +521,7 @@ onBeforeUnmount(() => {
                 <Transition name="success">
                   <div
                     v-if="success"
-                    class="absolute inset-0 z-40 grid place-items-center rounded-[26px] bg-[#07080a]/88 backdrop-blur-md"
+                    class="absolute inset-0 z-40 grid place-items-center rounded-[26px] bg-bg/90 backdrop-blur-md"
                   >
                     <div class="text-center">
                       <div class="success-ring mx-auto">
@@ -472,6 +533,21 @@ onBeforeUnmount(() => {
                   </div>
                 </Transition>
               </div>
+
+              <!-- <span
+                class="auth-float-badge absolute -top-3.5 end-7 z-20 hidden items-center gap-1.5 rounded-full border border-brand/20 bg-panel/95 px-2.5 py-1 text-[8.5px] font-semibold text-mute shadow-[0_10px_30px_-12px_rgba(0,0,0,0.9)] backdrop-blur sm:inline-flex anim-float"
+                style="animation-delay: 0.35s"
+              >
+                <span class="live-dot" />
+                ۲۴ کاربر آنلاین
+              </span> -->
+              <span
+                class="auth-float-badge absolute -bottom-3.5 start-6 z-20 hidden items-center gap-1.5 rounded-full border border-white/10 bg-panel/95 px-2.5 py-1 text-[8.5px] font-semibold text-mute shadow-[0_10px_30px_-12px_rgba(0,0,0,0.9)] backdrop-blur sm:inline-flex anim-float"
+                style="animation-delay: 1.2s"
+              >
+                <AppIcon name="clock" :size="10" class="text-brand" />
+                پاسخ میانگین ۳۰ ثانیه
+              </span>
             </div>
 
             <p class="mt-4 text-center text-[10.5px] leading-6 text-faint">
@@ -496,48 +572,65 @@ onBeforeUnmount(() => {
           </section>
 
           <!-- ستون معرفی -->
-          <section class="anim-rise order-2 hidden flex-col lg:order-1 lg:flex" style="animation-delay: 0.14s">
-            <span class="eyebrow">اکوسیستم معاملات ارز تجاری</span>
+          <section class="anim-rise relative order-2 hidden flex-col lg:order-1 lg:flex" style="animation-delay: 0.14s">
+            <div class="pointer-events-none absolute -top-8 end-0 z-0 hidden h-36 w-36 opacity-50 xl:block" aria-hidden="true">
+              <span class="hero-orbit absolute inset-0 rounded-full border border-dashed border-brand/20" />
+              <span class="hero-orbit absolute inset-5 rounded-full border border-white/[0.06]" style="animation-direction: reverse; animation-duration: 34s" />
+              <span class="absolute inset-0 grid place-items-center">
+                <BrandMark :size="38" />
+              </span>
+            </div>
 
-            <h2 class="mt-4 max-w-[22ch] text-[34px] font-extrabold leading-[1.5] text-ink xl:text-[40px]">
-              تجارت ارز،
-              <span class="headline-gradient mt-1 block">شفاف، امن و قابل اتکا</span>
+            <span class="eyebrow relative z-10">اکوسیستم معاملات ارز تجاری</span>
+
+            <h2 class="relative z-10 mt-4 max-w-[22ch] text-[34px] font-extrabold leading-[1.5] text-ink xl:text-[40px]">
+              <span class="hero-line"><span>تجارت ارز،</span></span>
+              <span class="hero-line mt-1"><span class="headline-gradient">شفاف، امن و قابل اتکا</span></span>
             </h2>
 
-            <p class="mt-3 max-w-[52ch] text-[12.5px] leading-8 text-mute">
+            <p class="anim-fade relative z-10 mt-3 max-w-[52ch] text-[12.5px] leading-8 text-mute" style="animation-delay: 0.24s">
               از ثبت درخواست عرضه و تقاضا تا بررسی کارشناسی و تسویهٔ نهایی؛ همهٔ مراحل در یک مسیر یکپارچه، با گزارش لحظه‌ای و کنترل‌های امنیتی.
             </p>
 
-            <div class="mt-6 grid max-w-[560px] grid-cols-3 gap-2.5">
-              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+            <div class="anim-fade relative z-10 mt-4 flex flex-wrap items-center gap-2" style="animation-delay: 0.32s">
+              <span class="chip !h-[26px] border-ok/20 bg-ok/[0.05] text-ok/90">
+                <span class="live-dot" />
+                سامانه فعال
+              </span>
+              <span class="chip !h-[26px] border-brand/15 bg-brand/[0.04] text-brand/80">میانگین بررسی ۳۰ دقیقه</span>
+              <span class="chip !h-[26px]">پشتیبانی ۲۴/۷</span>
+            </div>
+
+            <div class="relative z-10 mt-6 grid max-w-[560px] grid-cols-3 gap-2.5">
+              <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
                 <div class="flex items-center gap-1.5 text-brand/90">
-                  <AppIcon name="clock" :size="14" />
+                  <span class="stat-ico"><AppIcon name="clock" :size="14" /></span>
                   <p class="text-[13px] font-extrabold text-ink">۲۴/۷</p>
                 </div>
                 <p class="mt-1 text-[9.5px] text-faint">پایش و دسترسی</p>
               </div>
-              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+              <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
                 <div class="flex items-center gap-1.5 text-ok/90">
-                  <AppIcon name="shield" :size="14" />
+                  <span class="stat-ico"><AppIcon name="shield" :size="14" /></span>
                   <p class="text-[13px] font-extrabold text-ink">۴ لایه</p>
                 </div>
                 <p class="mt-1 text-[9.5px] text-faint">کنترل امنیتی</p>
               </div>
-              <div class="rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+              <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
                 <div class="flex items-center gap-1.5 text-sell/90">
-                  <AppIcon name="trend" :size="14" />
+                  <span class="stat-ico"><AppIcon name="trend" :size="14" /></span>
                   <p class="text-[13px] font-extrabold text-ink">۱۰۰٪</p>
                 </div>
                 <p class="mt-1 text-[9.5px] text-faint">پیگیری پرونده</p>
               </div>
             </div>
 
-            <div class="mt-5 max-w-[560px]">
+            <div class="anim-fade mt-5 max-w-[560px]" style="animation-delay: 0.4s">
               <MarketPulse />
             </div>
 
-            <div class="mt-5 grid max-w-[560px] gap-2">
-              <div class="flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
+            <div class="anim-fade mt-5 grid max-w-[560px] gap-2" style="animation-delay: 0.48s">
+              <div class="trust-row flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
                 <span class="grid size-8 shrink-0 place-items-center rounded-[10px] border border-buy/20 bg-buy/[0.06] text-buy">
                   <AppIcon name="users" :size="14" />
                 </span>
@@ -547,7 +640,7 @@ onBeforeUnmount(() => {
                 </div>
                 <AppIcon name="check" :size="13" class="ms-auto text-ok/80" />
               </div>
-              <div class="flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
+              <div class="trust-row flex items-center gap-3 rounded-[13px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 transition hover:border-white/15">
                 <span class="grid size-8 shrink-0 place-items-center rounded-[10px] border border-brand/20 bg-brand/[0.06] text-brand">
                   <AppIcon name="files" :size="14" />
                 </span>
@@ -559,7 +652,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <div class="mt-5 flex max-w-[560px] items-start gap-2.5 rounded-[14px] border border-brand/15 bg-brand/[0.035] px-3.5 py-3">
+            <div class="anim-fade mt-5 flex max-w-[560px] items-start gap-2.5 rounded-[14px] border border-brand/15 bg-brand/[0.035] px-3.5 py-3" style="animation-delay: 0.54s">
               <AppIcon name="info" :size="14" class="mt-0.5 shrink-0 text-brand/80" />
               <p class="text-[9.5px] leading-6 text-mute">
                 برای ورود فقط به کد یکبارمصرف ۴ رقمی نیاز دارید. رمز عبور فعلاً در سامانه فعال نیست.

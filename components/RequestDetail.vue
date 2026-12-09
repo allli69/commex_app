@@ -234,7 +234,7 @@ async function copyCode() {
         </p>
       </section>
 
-      <section class="rounded-[20px] border border-brand/15 bg-[linear-gradient(150deg,rgba(98,249,252,0.07),rgba(10,11,14,0.6))] p-4">
+      <section class="rounded-[20px] border border-brand/15 panel-tint p-4">
         <div class="flex items-center gap-2 text-brand">
           <AppIcon name="shield" :size="15" />
           <p class="text-[10.5px] font-bold">یادآوری امنیتی</p>

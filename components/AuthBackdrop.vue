@@ -10,6 +10,7 @@ interface Particle {
 
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 const pointer = reactive({ x: 50, y: 34, active: false })
+const { resolved } = useTheme()
 
 let ctx: CanvasRenderingContext2D | null = null
 let particles: Particle[] = []
@@ -36,6 +37,7 @@ function seedParticles() {
 function paint() {
   if (!ctx) return
 
+  const light = resolved.value === 'light'
   ctx.clearRect(0, 0, width, height)
 
   const linkDistance = Math.min(145, Math.max(92, width / 11))
@@ -50,7 +52,9 @@ function paint() {
       const distance = Math.hypot(dx, dy)
 
       if (distance < linkDistance) {
-        ctx.strokeStyle = `rgba(98, 249, 252, ${(1 - distance / linkDistance) * 0.1})`
+        ctx.strokeStyle = light
+          ? `rgba(14, 116, 144, ${(1 - distance / linkDistance) * 0.14})`
+          : `rgba(98, 249, 252, ${(1 - distance / linkDistance) * 0.1})`
         ctx.lineWidth = 0.6
         ctx.beginPath()
         ctx.moveTo(p.x, p.y)
@@ -81,14 +85,14 @@ function paint() {
 
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(190, 252, 255, ${p.a})`
+    ctx.fillStyle = light ? `rgba(14, 116, 144, ${p.a + 0.1})` : `rgba(190, 252, 255, ${p.a})`
     ctx.fill()
   }
 
   if (mouse.x > -999) {
     const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 170)
-    glow.addColorStop(0, 'rgba(98, 249, 252, 0.06)')
-    glow.addColorStop(1, 'rgba(98, 249, 252, 0)')
+    glow.addColorStop(0, light ? 'rgba(14, 116, 144, 0.08)' : 'rgba(98, 249, 252, 0.06)')
+    glow.addColorStop(1, light ? 'rgba(14, 116, 144, 0)' : 'rgba(98, 249, 252, 0)')
     ctx.fillStyle = glow
     ctx.fillRect(mouse.x - 170, mouse.y - 170, 340, 340)
   }
@@ -141,10 +145,20 @@ const gridStyle = computed(() => ({
   transform: `translate3d(${(pointer.x - 50) * 0.45}px, ${(pointer.y - 50) * 0.45}px, 0)`,
 }))
 
-const spotlightStyle = computed(() => ({
-  background: `radial-gradient(560px circle at ${pointer.x}% ${pointer.y}%, rgba(98, 249, 252, 0.09), transparent 62%)`,
-  opacity: pointer.active ? '1' : '0.55',
-}))
+const spotlightStyle = computed(() => {
+  const light = resolved.value === 'light'
+  const rgb = light ? '14, 116, 144' : '98, 249, 252'
+  const strength = light ? '0.1' : '0.09'
+
+  return {
+    background: `radial-gradient(560px circle at ${pointer.x}% ${pointer.y}%, rgba(${rgb}, ${strength}), transparent 62%)`,
+    opacity: pointer.active ? '1' : '0.55',
+  }
+})
+
+watch(resolved, () => {
+  if (reduced) paint()
+})
 
 onMounted(() => {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -180,8 +194,8 @@ onBeforeUnmount(() => {
 
     <canvas ref="canvasEl" class="absolute inset-0 opacity-80" />
 
-    <div class="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(98,249,252,0.35),transparent)]" />
-    <div class="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(0deg,rgba(7,8,10,0.92),transparent)]" />
+    <div class="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand),transparent)] opacity-35" />
+    <div class="auth-fade-bottom absolute inset-x-0 bottom-0 h-1/3" />
     <div class="grain-overlay absolute inset-0" />
   </div>
 </template>

@@ -33,7 +33,7 @@ const initials = computed(() => {
     :style="{ width: `${size}px`, height: `${size}px` }"
   >
     <span
-      class="absolute inset-0 overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(145deg,rgba(98,249,252,0.24),rgba(20,23,27,0.9)_58%,rgba(255,138,60,0.16))]"
+      class="avatar-gradient absolute inset-0 overflow-hidden rounded-full border border-white/15"
       :class="ring ? 'ring-1 ring-brand/20' : ''"
     >
       <img

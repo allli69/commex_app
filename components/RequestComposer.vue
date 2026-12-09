@@ -277,7 +277,7 @@ watch(
               <span class="block text-[11.5px] font-bold text-ink">{{ currency.name }}</span>
               <span class="mt-0.5 block text-[9.5px] text-faint">{{ currency.code }}</span>
             </span>
-            <span class="grid size-6 place-items-center rounded-full border" :class="form.currencyId === currency.id ? 'border-brand bg-brand text-[#021314]' : 'border-white/15 text-transparent'">
+            <span class="grid size-6 place-items-center rounded-full border" :class="form.currencyId === currency.id ? 'border-brand bg-brand text-brand-ink' : 'border-white/15 text-transparent'">
               <AppIcon name="check" :size="11" :stroke-width="3" />
             </span>
           </button>
@@ -339,7 +339,7 @@ watch(
         :aria-checked="form.commitment"
         @click="form.commitment = !form.commitment"
       >
-        <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition" :class="form.commitment ? 'border-brand bg-brand text-[#021314]' : 'border-white/25'">
+        <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition" :class="form.commitment ? 'border-brand bg-brand text-brand-ink' : 'border-white/25'">
           <AppIcon v-if="form.commitment" name="check" :size="12" :stroke-width="3" />
         </span>
         <span class="text-[10.5px] leading-6 text-mute">

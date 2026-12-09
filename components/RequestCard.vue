@@ -31,7 +31,7 @@ const customerName = computed(() => props.request.customer?.name || props.reques
     <div class="relative z-10 flex items-start justify-between gap-3">
       <div class="flex min-w-0 items-start gap-3">
         <span
-          class="grid size-11 shrink-0 place-items-center rounded-[13px] border border-white/10 bg-[linear-gradient(150deg,rgba(98,249,252,0.14),rgba(20,23,27,0.9))] text-[11px] font-extrabold tracking-wide text-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+          class="currency-chip grid size-11 shrink-0 place-items-center rounded-[13px] border border-white/10 text-[11px] font-extrabold tracking-wide text-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
         >
           {{ request.currency?.code || '—' }}
         </span>

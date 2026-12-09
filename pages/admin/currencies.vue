@@ -259,7 +259,7 @@ onBeforeUnmount(revokePreview)
 
         <div class="relative z-10 flex items-start justify-between gap-3">
           <div class="flex min-w-0 items-center gap-3">
-            <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-[14px] border border-white/10 bg-[linear-gradient(150deg,rgba(98,249,252,0.12),rgba(20,23,27,0.9))] text-[12px] font-extrabold tracking-wide text-brand">
+            <span class="currency-chip grid size-12 shrink-0 place-items-center overflow-hidden rounded-[14px] border border-white/10 text-[12px] font-extrabold tracking-wide text-brand">
               <img v-if="imageUrl(currency)" :src="imageUrl(currency)!" :alt="currency.name" class="h-full w-full object-cover">
               <template v-else>{{ currency.code }}</template>
             </span>

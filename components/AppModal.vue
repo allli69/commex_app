@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
         @click.self="onOverlay"
       >
         <section
-          class="modal-panel relative flex w-full flex-col overflow-hidden border border-white/10 bg-[linear-gradient(180deg,rgba(20,23,27,0.98),rgba(9,10,13,0.99))] shadow-[0_40px_120px_-30px_rgba(0,0,0,1)]"
+          class="modal-surface modal-panel relative flex w-full flex-col overflow-hidden border border-white/10 shadow-[0_40px_120px_-30px_rgba(0,0,0,1)]"
           :class="
             variant === 'sheet'
               ? 'modal-sheet ms-auto h-full max-w-[600px] rounded-s-[26px] sm:rounded-s-[30px]'
@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
           role="dialog"
           aria-modal="true"
         >
-          <span class="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(98,249,252,0.55),transparent)]" />
+          <span class="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-brand),transparent)]" />
 
           <header v-if="title || $slots.header" class="relative z-10 flex items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
             <slot name="header">

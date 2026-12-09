@@ -9,6 +9,7 @@ useHead({ title: 'پروفایل | کامکس' })
 const api = useApi()
 const toast = useToast()
 const { user, logout } = useAuth()
+const { setMode } = useTheme()
 const { formatDate, roleLabel, toFa } = useFormat()
 
 const saving = ref(false)
@@ -32,6 +33,7 @@ function syncForm(data: User | null | undefined) {
   form.lastName = data.last_name ?? ''
   form.companyName = data.company_name ?? ''
   form.displayMode = data.display_mode || 'auto'
+  setMode(form.displayMode as 'auto' | 'day' | 'night')
 }
 
 watch(profile, syncForm, { immediate: true })
@@ -52,9 +54,14 @@ const completion = computed(() => {
 
 const displayModes = [
   { value: 'auto', label: 'خودکار', desc: 'هماهنگ با تنظیمات دستگاه', icon: 'spark' },
-  { value: 'day', label: 'روشن', desc: 'اولویت نمایش روشن', icon: 'eye' },
-  { value: 'night', label: 'تیره', desc: 'اولویت نمایش تیره', icon: 'lock' },
+  { value: 'day', label: 'روشن', desc: 'پس‌زمینهٔ روشن و خوانا', icon: 'sun' },
+  { value: 'night', label: 'تیره', desc: 'پس‌زمینهٔ تیره و کم‌نور', icon: 'moon' },
 ]
+
+function selectMode(value: string) {
+  form.displayMode = value
+  setMode(value as 'auto' | 'day' | 'night')
+}
 
 const deleteValid = computed(() => deleteConfirm.value.trim() === 'حذف')
 
@@ -187,7 +194,7 @@ async function deleteAccount() {
               </div>
 
               <div>
-                <label class="mb-2 block text-[11px] font-semibold text-mute">حالت نمایش</label>
+                <label class="mb-2 block text-[11px] font-semibold text-mute">تم رنگی سامانه</label>
                 <div class="grid gap-2 sm:grid-cols-3">
                   <button
                     v-for="mode in displayModes"
@@ -199,19 +206,29 @@ async function deleteAccount() {
                         ? 'border-brand/40 bg-brand/[0.06] shadow-[0_0_24px_-14px_rgba(98,249,252,0.9)]'
                         : 'border-white/10 bg-white/[0.02] hover:border-white/20'
                     "
-                    @click="form.displayMode = mode.value"
+                    @click="selectMode(mode.value)"
                   >
                     <div class="flex items-center justify-between">
                       <AppIcon :name="mode.icon" :size="15" :class="form.displayMode === mode.value ? 'text-brand' : 'text-mute'" />
-                      <span class="grid size-3.5 place-items-center rounded-full border" :class="form.displayMode === mode.value ? 'border-brand bg-brand text-[#021314]' : 'border-white/20'">
+                      <span class="grid size-3.5 place-items-center rounded-full border" :class="form.displayMode === mode.value ? 'border-brand bg-brand text-brand-ink' : 'border-white/20'">
                         <AppIcon v-if="form.displayMode === mode.value" name="check" :size="8" :stroke-width="3.5" />
                       </span>
                     </div>
+                    <span
+                      class="theme-preview mt-2.5 block"
+                      :class="`is-${mode.value}`"
+                      aria-hidden="true"
+                    >
+                      <span class="theme-preview-bar" />
+                      <span class="theme-preview-bar short" />
+                    </span>
                     <p class="mt-2 text-[11px] font-bold" :class="form.displayMode === mode.value ? 'text-brand' : 'text-ink'">{{ mode.label }}</p>
                     <p class="mt-0.5 text-[9px] text-faint">{{ mode.desc }}</p>
                   </button>
                 </div>
-                <p class="mt-2 text-[9.5px] text-faint">این ترجیح ذخیره می‌شود؛ تجربهٔ بصری فعلی کامکس تیره و یکپارچه است.</p>
+                <p class="mt-2 text-[9.5px] leading-5 text-faint">
+                  تغییر تم بلافاصله روی کل سامانه اعمال می‌شود و با ذخیره، برای حساب شما نگه داشته می‌شود.
+                </p>
               </div>
 
               <Transition name="collapse">
@@ -298,7 +315,7 @@ async function deleteAccount() {
                 <span class="num font-bold text-brand">{{ toFa(completion) }}٪</span>
               </div>
               <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div class="h-full rounded-full bg-[linear-gradient(90deg,#62f9fc,#eafeff)] shadow-[0_0_10px_rgba(98,249,252,0.6)] transition-all duration-700" :style="{ width: `${completion}%` }" />
+                <div class="bar-brand h-full rounded-full transition-all duration-700" :style="{ width: `${completion}%` }" />
               </div>
             </div>
           </div>
@@ -328,7 +345,7 @@ async function deleteAccount() {
           </div>
         </section>
 
-        <section class="rounded-[20px] border border-brand/15 bg-[linear-gradient(150deg,rgba(98,249,252,0.06),rgba(10,11,14,0.4))] p-4">
+        <section class="rounded-[20px] border border-brand/15 panel-tint p-4">
           <div class="flex items-center gap-2 text-brand">
             <AppIcon name="shield" :size="14" />
             <p class="text-[10px] font-bold">حریم خصوصی</p>

@@ -658,7 +658,7 @@ onBeforeUnmount(() => {
             >
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold" :class="selectedRoleIds.includes(role.id) ? 'text-brand' : 'text-ink'">{{ roleLabel(role.name) }}</span>
-                <span class="grid size-4 place-items-center rounded border" :class="selectedRoleIds.includes(role.id) ? 'border-brand bg-brand text-[#021314]' : 'border-white/20'">
+                <span class="grid size-4 place-items-center rounded border" :class="selectedRoleIds.includes(role.id) ? 'border-brand bg-brand text-brand-ink' : 'border-white/20'">
                   <AppIcon v-if="selectedRoleIds.includes(role.id)" name="check" :size="10" :stroke-width="3" />
                 </span>
               </div>

@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
       </EmptyState>
     </div>
 
-    <section class="rounded-[20px] border border-brand/15 bg-[linear-gradient(120deg,rgba(98,249,252,0.06),rgba(10,11,14,0.35))] p-4">
+    <section class="rounded-[20px] border border-brand/15 panel-tint p-4">
       <div class="flex items-start gap-2.5">
         <span class="grid size-8 shrink-0 place-items-center rounded-[10px] border border-brand/25 bg-brand/10 text-brand">
           <AppIcon name="shield" :size="15" />

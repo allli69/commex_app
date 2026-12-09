@@ -40,6 +40,14 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'apple-touch-icon', href: '/favicon.svg' },
       ],
+      script: [
+        {
+          key: 'commex-theme',
+          tagPosition: 'head',
+          innerHTML:
+            "(function(){try{var m=localStorage.getItem('commex_theme')||'auto';var l=m==='day'||(m!=='night'&&window.matchMedia('(prefers-color-scheme: light)').matches);var t=l?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var meta=document.querySelector('meta[name=\"theme-color\"]');if(meta){meta.setAttribute('content',l?'#eef2f6':'#07080a')}}catch(e){}})();",
+        },
+      ],
     },
   },
 

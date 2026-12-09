@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 const route = useRoute()
 const { user, fetchMe } = useAuth()
+const { setMode } = useTheme()
 const sidebarOpen = ref(false)
 
 const pageTitle = computed(() => String(route.meta.title || 'فضای کاری'))
@@ -15,7 +16,8 @@ watch(
 )
 
 onMounted(async () => {
-  if (!user.value) await fetchMe()
+  const current = user.value ?? (await fetchMe())
+  if (current?.displayMode) setMode(current.displayMode as 'auto' | 'day' | 'night')
 })
 </script>
 

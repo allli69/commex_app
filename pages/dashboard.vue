@@ -230,19 +230,19 @@ function onCreated() {
             <div class="absolute inset-9 rounded-full border border-white/[0.07]" />
             <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(98,249,252,0.09),transparent_66%)]" />
 
-            <div class="absolute inset-[58px] grid place-items-center rounded-full border border-brand/25 bg-[#0a0d10]/85 shadow-[0_0_60px_-10px_rgba(98,249,252,0.35)]">
+            <div class="absolute inset-[58px] grid place-items-center rounded-full border border-brand/25 bg-panel/85 shadow-[0_0_60px_-10px_rgba(98,249,252,0.35)]">
               <BrandMark :size="62" animated />
             </div>
 
-            <span class="absolute -top-1 start-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#0b0d10]/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 0.4s">
+            <span class="absolute -top-1 start-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-panel/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 0.4s">
               <AppIcon name="file" :size="11" class="text-brand" />
               ثبت درخواست
             </span>
-            <span class="absolute top-1/2 -end-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#0b0d10]/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 1.1s">
+            <span class="absolute top-1/2 -end-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-panel/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 1.1s">
               <AppIcon name="shield" :size="11" class="text-ok" />
               بررسی کارشناس
             </span>
-            <span class="absolute -bottom-1 start-8 inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#0b0d10]/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 1.8s">
+            <span class="absolute -bottom-1 start-8 inline-flex items-center gap-1 rounded-full border border-white/10 bg-panel/90 px-2.5 py-1.5 text-[9px] font-semibold text-mute anim-float" style="animation-delay: 1.8s">
               <AppIcon name="check" :size="11" class="text-sell" />
               تسویهٔ نهایی
             </span>
@@ -279,7 +279,7 @@ function onCreated() {
 
       <div
         v-if="!staffMode && !user?.profileCompleted"
-        class="panel anim-rise flex flex-col items-start justify-between gap-3 !border-brand/20 bg-[linear-gradient(120deg,rgba(98,249,252,0.07),rgba(10,11,14,0.7))] p-4 sm:flex-row sm:items-center"
+        class="panel anim-rise flex flex-col items-start justify-between gap-3 !border-brand/20 panel-tint p-4 sm:flex-row sm:items-center"
       >
         <div class="flex items-start gap-3">
           <span class="grid size-9 shrink-0 place-items-center rounded-[11px] border border-brand/25 bg-brand/10 text-brand">
@@ -416,7 +416,7 @@ function onCreated() {
             </div>
           </section>
 
-          <section class="rounded-[20px] border border-white/[0.07] bg-[linear-gradient(150deg,rgba(20,23,27,0.7),rgba(10,11,14,0.4))] p-4">
+          <section class="panel p-4">
             <div class="flex items-center gap-2 text-mute">
               <AppIcon name="shield" :size="14" class="text-ok" />
               <p class="text-[10px] font-bold">آخرین ورود امن</p>

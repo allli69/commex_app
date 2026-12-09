@@ -96,7 +96,7 @@ function navigate() {
     </Transition>
 
     <aside
-      class="fixed inset-y-0 start-0 z-[70] flex w-[276px] flex-col border-e border-white/[0.07] bg-[linear-gradient(180deg,rgba(13,15,18,0.97),rgba(7,8,10,0.99))] shadow-[0_0_80px_-30px_rgba(0,0,0,1)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0"
+      class="sidebar-surface fixed inset-y-0 start-0 z-[70] flex w-[276px] flex-col border-e border-white/[0.07] shadow-[0_0_80px_-30px_rgba(0,0,0,1)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0"
       :class="open ? 'translate-x-0' : 'translate-x-full'"
     >
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -187,7 +187,7 @@ function navigate() {
           </div>
           <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div
-              class="h-full rounded-full bg-[linear-gradient(90deg,#62f9fc,#eafeff)] shadow-[0_0_10px_rgba(98,249,252,0.6)] transition-all duration-700"
+              class="bar-brand h-full rounded-full transition-all duration-700"
               :style="{ width: `${completion}%` }"
             />
           </div>

@@ -49,7 +49,7 @@ const emit = defineEmits<{ confirm: []; close: [] }>()
         <button
           type="button"
           class="btn h-11 text-[12.5px]"
-          :class="tone === 'danger' ? 'bg-bad text-white hover:brightness-110' : 'btn-primary'"
+          :class="tone === 'danger' ? 'bg-bad text-[#fff] hover:brightness-110' : 'btn-primary'"
           :disabled="pending || confirmDisabled"
           @click="emit('confirm')"
         >

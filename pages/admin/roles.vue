@@ -620,7 +620,7 @@ onBeforeUnmount(() => {
                 >
                   <span
                     class="mt-0.5 grid size-4 shrink-0 place-items-center rounded border transition"
-                    :class="hasPermission(permission.id) ? 'border-brand bg-brand text-[#021314]' : 'border-white/20'"
+                    :class="hasPermission(permission.id) ? 'border-brand bg-brand text-brand-ink' : 'border-white/20'"
                   >
                     <AppIcon v-if="hasPermission(permission.id)" name="check" :size="9" :stroke-width="3.5" />
                   </span>

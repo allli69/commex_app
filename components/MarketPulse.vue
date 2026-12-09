@@ -41,9 +41,9 @@ onBeforeUnmount(() => {
           <svg viewBox="0 0 420 120" class="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="commex-flow" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#62f9fc" stop-opacity="0.18" />
-              <stop offset="0.5" stop-color="#62f9fc" stop-opacity="0.85" />
-              <stop offset="1" stop-color="#ff8a3c" stop-opacity="0.55" />
+              <stop offset="0" style="stop-color: var(--color-brand); stop-opacity: 0.18" />
+              <stop offset="0.5" style="stop-color: var(--color-brand); stop-opacity: 0.85" />
+              <stop offset="1" style="stop-color: var(--color-sell); stop-opacity: 0.55" />
             </linearGradient>
             <filter id="commex-glow" x="-120%" y="-120%" width="340%" height="340%">
               <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
             />
           </g>
 
-          <circle v-if="!reduced" r="3.4" fill="#eafeff" filter="url(#commex-glow)">
+          <circle v-if="!reduced" r="3.4" style="fill: var(--color-brand)" filter="url(#commex-glow)">
             <animateMotion :dur="`${6.4}s`" repeatCount="indefinite" :path="flowPath" />
           </circle>
           </svg>

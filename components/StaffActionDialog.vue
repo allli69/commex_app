@@ -207,7 +207,7 @@ watch(
           class="btn h-11 flex-[1.5] text-[12px]"
           :class="{
             'bg-ok text-[#04120b] hover:brightness-110': meta.tone === 'ok',
-            'bg-bad text-white hover:brightness-110': meta.tone === 'bad',
+            'bg-bad text-[#fff] hover:brightness-110': meta.tone === 'bad',
             'btn-ghost': meta.tone === 'mute',
             'btn-primary': meta.tone === 'brand',
           }"
