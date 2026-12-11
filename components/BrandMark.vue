@@ -15,6 +15,13 @@ withDefaults(
     :style="{ width: `${size}px`, height: `${size}px` }"
     aria-hidden="true"
   >
+    <img
+      src="/images/brand/novex-symbol-transparent.png"
+      alt=""
+      class="brand-mark__img"
+      draggable="false"
+    >
+
     <template v-if="animated">
       <span class="brand-orbit" />
       <span class="brand-orbit reverse" />

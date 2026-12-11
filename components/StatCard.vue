@@ -29,7 +29,7 @@ const toneClass = computed(() => {
     case 'mute':
       return 'border-white/12 bg-white/[0.04] text-mute'
     default:
-      return 'border-brand/20 bg-brand/[0.07] text-brand shadow-[0_0_30px_-14px_rgba(98,249,252,0.75)]'
+      return 'border-brand/20 bg-brand/[0.07] text-brand shadow-[0_0_30px_-14px_rgba(34,211,238,0.75)]'
   }
 })
 
@@ -61,6 +61,6 @@ const tag = computed(() => (props.to ? 'NuxtLink' : 'div'))
       </span>
     </div>
 
-    <span class="absolute inset-x-4 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(98,249,252,0.18),transparent)] opacity-0 transition group-hover:opacity-100" />
+    <span class="absolute inset-x-4 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(34,211,238,0.18),transparent)] opacity-0 transition group-hover:opacity-100" />
   </component>
 </template>

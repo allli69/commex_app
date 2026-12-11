@@ -26,26 +26,26 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'fa', dir: 'rtl' },
-      title: 'ورود | کامکس',
+      title: 'ورود | نووکس',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#07080a' },
+        { name: 'theme-color', content: '#050b1c' },
         { name: 'color-scheme', content: 'dark' },
         {
           name: 'description',
-          content: 'کامکس؛ ثبت درخواست خرید و فروش ارز تجاری برای واردکنندگان و صادرکنندگان و پیگیری درخواست‌ها.',
+          content: 'نووکس (NOVEX)؛ پلتفرم هوشمند تبادل ارز. سریع، آسان، قابل اعتماد — ثبت درخواست خرید و فروش ارز تجاری و پیگیری لحظه‌ای.',
         },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', href: '/images/brand/novex-app-icon-reference.png' },
+        { rel: 'apple-touch-icon', href: '/images/brand/novex-app-icon-reference.png' },
       ],
       script: [
         {
           key: 'commex-theme',
           tagPosition: 'head',
           innerHTML:
-            "(function(){try{var m=localStorage.getItem('commex_theme')||'auto';var l=m==='day'||(m!=='night'&&window.matchMedia('(prefers-color-scheme: light)').matches);var t=l?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var meta=document.querySelector('meta[name=\"theme-color\"]');if(meta){meta.setAttribute('content',l?'#eef2f6':'#07080a')}}catch(e){}})();",
+            "(function(){try{var m=localStorage.getItem('commex_theme')||'auto';var l=m==='day'||(m!=='night'&&window.matchMedia('(prefers-color-scheme: light)').matches);var t=l?'light':'dark';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var meta=document.querySelector('meta[name=\"theme-color\"]');if(meta){meta.setAttribute('content',l?'#eef4fb':'#050b1c')}}catch(e){}})();",
         },
       ],
     },

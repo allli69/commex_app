@@ -9,7 +9,7 @@ const props = withDefaults(
     online?: boolean
     ring?: boolean
   }>(),
-  { src: null, name: 'کاربر کامکس', size: 40, online: false, ring: true },
+  { src: null, name: 'کاربر نووکس', size: 40, online: false, ring: true },
 )
 
 const failed = ref(false)
@@ -20,9 +20,9 @@ watch(() => props.src, () => {
 
 const initials = computed(() => {
   const name = props.name?.trim()
-  if (!name || name === 'کاربر کامکس') return 'ک'
+  if (!name || name === 'کاربر نووکس') return 'ن'
   const parts = name.split(/\s+/).filter(Boolean)
-  if (!parts.length) return 'ک'
+  if (!parts.length) return 'ن'
   return parts.slice(0, 2).map((part) => part.charAt(0)).join('')
 })
 </script>

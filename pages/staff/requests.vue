@@ -4,7 +4,7 @@ import type { Currency, CurrencyRequest, Paginated, StaffDashboard } from '~/typ
 
 definePageMeta({ middleware: ['auth', 'staff'], layout: 'app', title: 'صف درخواست‌ها' })
 
-useHead({ title: 'صف درخواست‌ها | کامکس' })
+useHead({ title: 'صف درخواست‌ها | نووکس' })
 
 type ActionMode = 'approve' | 'reject' | 'close' | 'reopen'
 

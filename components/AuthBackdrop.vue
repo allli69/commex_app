@@ -53,8 +53,8 @@ function paint() {
 
       if (distance < linkDistance) {
         ctx.strokeStyle = light
-          ? `rgba(14, 116, 144, ${(1 - distance / linkDistance) * 0.14})`
-          : `rgba(98, 249, 252, ${(1 - distance / linkDistance) * 0.1})`
+          ? `rgba(8, 145, 178, ${(1 - distance / linkDistance) * 0.14})`
+          : `rgba(34, 211, 238, ${(1 - distance / linkDistance) * 0.1})`
         ctx.lineWidth = 0.6
         ctx.beginPath()
         ctx.moveTo(p.x, p.y)
@@ -85,14 +85,14 @@ function paint() {
 
     ctx.beginPath()
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-    ctx.fillStyle = light ? `rgba(14, 116, 144, ${p.a + 0.1})` : `rgba(190, 252, 255, ${p.a})`
+    ctx.fillStyle = light ? `rgba(8, 145, 178, ${p.a + 0.1})` : `rgba(190, 252, 255, ${p.a})`
     ctx.fill()
   }
 
   if (mouse.x > -999) {
     const glow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 170)
-    glow.addColorStop(0, light ? 'rgba(14, 116, 144, 0.08)' : 'rgba(98, 249, 252, 0.06)')
-    glow.addColorStop(1, light ? 'rgba(14, 116, 144, 0)' : 'rgba(98, 249, 252, 0)')
+    glow.addColorStop(0, light ? 'rgba(8, 145, 178, 0.08)' : 'rgba(34, 211, 238, 0.06)')
+    glow.addColorStop(1, light ? 'rgba(8, 145, 178, 0)' : 'rgba(34, 211, 238, 0)')
     ctx.fillStyle = glow
     ctx.fillRect(mouse.x - 170, mouse.y - 170, 340, 340)
   }

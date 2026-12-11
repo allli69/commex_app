@@ -1,20 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
-      <stop offset="0%" stop-color="#62f9fc" stop-opacity=".35"/>
-      <stop offset="100%" stop-color="#62f9fc" stop-opacity="0"/>
+    <linearGradient id="novex-blue" x1="9" y1="55" x2="49" y2="11" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1d4ed8"/>
+      <stop offset=".52" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="novex-cyan" x1="55" y1="55" x2="13" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0891b2"/>
+      <stop offset=".46" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+    <radialGradient id="novex-glow" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
-      <circle cx="2.5" cy="2.5" r="1.1" fill="#62f9fc"/>
-    </pattern>
-    <clipPath id="circle">
-      <circle cx="32" cy="32" r="27"/>
+    <clipPath id="novex-tile">
+      <rect width="64" height="64" rx="15"/>
     </clipPath>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#07080a"/>
-  <circle cx="32" cy="32" r="27" fill="url(#glow)"/>
-  <g clip-path="url(#circle)">
-    <rect width="64" height="64" fill="url(#dots)"/>
+
+  <rect width="64" height="64" rx="15" fill="#050b1c"/>
+  <circle cx="32" cy="30" r="28" fill="url(#novex-glow)"/>
+
+  <g clip-path="url(#novex-tile)">
+    <rect x="25.5" y="5" width="13" height="54" rx="6.5" fill="url(#novex-blue)" transform="rotate(-45 32 32)"/>
+    <rect x="25.5" y="5" width="13" height="54" rx="6.5" fill="url(#novex-cyan)" transform="rotate(45 32 32)"/>
+    <path d="M12 50c-1.4 2.6-.5 5.2 2 5.8 2.3.5 4.4-.8 6-2.4" stroke="url(#novex-cyan)" stroke-width="1.9" stroke-linecap="round" opacity=".8"/>
   </g>
-  <circle cx="32" cy="32" r="27" fill="none" stroke="#62f9fc" stroke-opacity=".45"/>
+
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#22d3ee" stroke-opacity=".3" stroke-width="1.5"/>
 </svg>

@@ -29,7 +29,7 @@ export function useTheme() {
     root.style.colorScheme = resolved.value
 
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (meta) meta.content = resolved.value === 'light' ? '#eef2f6' : '#07080a'
+    if (meta) meta.content = resolved.value === 'light' ? '#eef4fb' : '#050b1c'
   }
 
   function setMode(next: ThemeMode, persist = true) {

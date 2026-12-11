@@ -170,7 +170,7 @@ export function mapAuthUser(data: (ApiUser & { user?: ApiUser }) | null | undefi
 
   return {
     id: source?.id ?? null,
-    name: fullName || source?.name || 'کاربر کامکس',
+    name: fullName || source?.name || 'کاربر نووکس',
     firstName,
     lastName,
     companyName: source?.company_name?.trim() || '',

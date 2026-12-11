@@ -40,12 +40,12 @@ onBeforeUnmount(() => {
         <div class="relative h-[104px]">
           <svg viewBox="0 0 420 120" class="absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="commex-flow" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
+            <linearGradient id="novex-flow" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0" style="stop-color: var(--color-brand); stop-opacity: 0.18" />
               <stop offset="0.5" style="stop-color: var(--color-brand); stop-opacity: 0.85" />
               <stop offset="1" style="stop-color: var(--color-sell); stop-opacity: 0.55" />
             </linearGradient>
-            <filter id="commex-glow" x="-120%" y="-120%" width="340%" height="340%">
+            <filter id="novex-glow" x="-120%" y="-120%" width="340%" height="340%">
               <feGaussianBlur stdDeviation="3.2" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
             </filter>
           </defs>
 
-          <path :d="flowPath" stroke="url(#commex-flow)" stroke-width="1.4" stroke-dasharray="3 8" class="flow-dash" />
+          <path :d="flowPath" stroke="url(#novex-flow)" stroke-width="1.4" stroke-dasharray="3 8" class="flow-dash" />
 
           <g v-for="(step, index) in steps" :key="step.title">
             <circle
@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
             />
           </g>
 
-          <circle v-if="!reduced" r="3.4" style="fill: var(--color-brand)" filter="url(#commex-glow)">
+          <circle v-if="!reduced" r="3.4" style="fill: var(--color-brand)" filter="url(#novex-glow)">
             <animateMotion :dur="`${6.4}s`" repeatCount="indefinite" :path="flowPath" />
           </circle>
           </svg>

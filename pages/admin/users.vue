@@ -4,7 +4,7 @@ import type { Paginated, Role, User } from '~/types/api'
 
 definePageMeta({ middleware: ['auth', 'admin'], layout: 'app', title: 'مدیریت کاربران' })
 
-useHead({ title: 'مدیریت کاربران | کامکس' })
+useHead({ title: 'مدیریت کاربران | نووکس' })
 
 const api = useApi()
 const toast = useToast()
@@ -651,7 +651,7 @@ onBeforeUnmount(() => {
               class="rounded-[12px] border p-3 text-start transition"
               :class="
                 selectedRoleIds.includes(role.id)
-                  ? 'border-brand/40 bg-brand/[0.06] shadow-[0_0_24px_-14px_rgba(98,249,252,0.9)]'
+                  ? 'border-brand/40 bg-brand/[0.06] shadow-[0_0_24px_-14px_rgba(34,211,238,0.9)]'
                   : 'border-white/10 bg-white/[0.02] hover:border-white/20'
               "
               @click="toggleRole(role.id)"

@@ -4,7 +4,7 @@ import type { CurrencyRequest, Paginated } from '~/types/api'
 
 definePageMeta({ middleware: ['auth', 'customer'], layout: 'app', title: 'درخواست‌های من' })
 
-useHead({ title: 'درخواست‌های من | کامکس' })
+useHead({ title: 'درخواست‌های من | نووکس' })
 
 const api = useApi()
 const route = useRoute()

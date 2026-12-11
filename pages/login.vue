@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 
-useHead({ title: 'ورود امن | کامکس' })
+useHead({ title: 'ورود امن | نووکس' })
 
 const { sendOtp, verifyOtp, pending, error, otpHint } = useAuth()
 const router = useRouter()
@@ -214,17 +214,22 @@ onBeforeUnmount(() => {
     <div class="relative z-10 mx-auto flex min-h-svh w-full max-w-[1280px] flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-7">
       <!-- سربرگ -->
       <header class="anim-rise flex items-center justify-between gap-3">
-        <NuxtLink to="/login" class="group flex items-center gap-2.5" aria-label="کامکس">
-          <BrandMark :size="36" animated />
-          <span class="wordmark text-[21px] font-extrabold leading-none">کامکس</span>
-          <span class="chip ms-1 hidden !h-[24px] !px-2.5 text-[9.5px] text-mute md:inline-flex">
-            سامانهٔ ارز تجاری
+        <NuxtLink to="/login" class="group flex items-center gap-2.5" aria-label="NOVEX">
+          <BrandMark :size="40" animated />
+          <span class="flex min-w-0 flex-col leading-none">
+            <img
+              src="/images/brand/novex-wordmark-transparent.png"
+              alt="NOVEX — Fast. Easy. Trusted."
+              class="brand-wordmark w-[116px] sm:w-[150px]"
+              draggable="false"
+            >
+            <span class="mt-1 text-[8.5px] font-semibold tracking-[0.1em] text-faint">نووکس · تبادل هوشمند ارز</span>
           </span>
         </NuxtLink>
 
         <div class="flex items-center gap-2">
           <a
-            href="mailto:info@commex.app"
+            href="mailto:info@novex.app"
             class="chip hidden !h-[32px] !px-3 text-[10.5px] transition hover:border-brand/25 hover:text-ink sm:inline-flex"
           >
             <AppIcon name="phone" :size="13" class="text-brand/80" />
@@ -294,7 +299,7 @@ onBeforeUnmount(() => {
               @pointermove="onCardMove"
               @pointerleave="resetGlare"
             >
-              <span class="pointer-events-none absolute -inset-6 rounded-[40px] bg-[radial-gradient(circle_at_50%_0%,rgba(98,249,252,0.11),transparent_62%)] blur-2xl" aria-hidden="true" />
+              <span class="pointer-events-none absolute -inset-6 rounded-[40px] bg-[radial-gradient(circle_at_50%_0%,rgba(34,211,238,0.11),transparent_62%)] blur-2xl" aria-hidden="true" />
               <span class="auth-ring" aria-hidden="true" />
 
               <div
@@ -495,7 +500,7 @@ onBeforeUnmount(() => {
 
                     <p class="text-center text-[9px] leading-5 text-faint">
                       با ورود، <a href="#" class="text-mute transition hover:text-brand">قوانین و مقررات</a> و
-                      <a href="#" class="text-mute transition hover:text-brand">سیاست حریم خصوصی</a> کامکس را می‌پذیرید.
+                      <a href="#" class="text-mute transition hover:text-brand">سیاست حریم خصوصی</a> نووکس را می‌پذیرید.
                     </p>
                   </form>
 
@@ -552,7 +557,7 @@ onBeforeUnmount(() => {
 
             <p class="mt-4 text-center text-[10.5px] leading-6 text-faint">
               حساب تجاری ندارید؟
-              <a href="mailto:info@commex.app" class="font-semibold text-brand/90 transition hover:text-brand">درخواست افتتاح حساب</a>
+              <a href="mailto:info@novex.app" class="font-semibold text-brand/90 transition hover:text-brand">درخواست افتتاح حساب</a>
             </p>
 
             <div class="mt-3 grid grid-cols-3 gap-2 lg:hidden">
@@ -581,11 +586,11 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <span class="eyebrow relative z-10">اکوسیستم معاملات ارز تجاری</span>
+            <span class="eyebrow relative z-10">NOVEX · پلتفرم هوشمند تبادل ارز</span>
 
             <h2 class="relative z-10 mt-4 max-w-[22ch] text-[34px] font-extrabold leading-[1.5] text-ink xl:text-[40px]">
-              <span class="hero-line"><span>تجارت ارز،</span></span>
-              <span class="hero-line mt-1"><span class="headline-gradient">شفاف، امن و قابل اتکا</span></span>
+              <span class="hero-line"><span>تبادل هوشمند ارز،</span></span>
+              <span class="hero-line mt-1"><span class="headline-gradient">سریع، آسان، قابل اعتماد</span></span>
             </h2>
 
             <p class="anim-fade relative z-10 mt-3 max-w-[52ch] text-[12.5px] leading-8 text-mute" style="animation-delay: 0.24s">
@@ -601,27 +606,34 @@ onBeforeUnmount(() => {
               <span class="chip !h-[26px]">پشتیبانی ۲۴/۷</span>
             </div>
 
-            <div class="relative z-10 mt-6 grid max-w-[560px] grid-cols-3 gap-2.5">
+            <div class="relative z-10 mt-6 grid max-w-[560px] grid-cols-2 gap-2.5 sm:grid-cols-4">
               <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
                 <div class="flex items-center gap-1.5 text-brand/90">
-                  <span class="stat-ico"><AppIcon name="clock" :size="14" /></span>
-                  <p class="text-[13px] font-extrabold text-ink">۲۴/۷</p>
+                  <span class="stat-ico"><AppIcon name="bolt" :size="14" /></span>
+                  <p class="text-[12px] font-extrabold text-ink">سرعت بالا</p>
                 </div>
-                <p class="mt-1 text-[9.5px] text-faint">پایش و دسترسی</p>
+                <p class="mt-1 text-[9px] text-faint">ثبت و پردازش سریع</p>
+              </div>
+              <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
+                <div class="flex items-center gap-1.5 text-buy/90">
+                  <span class="stat-ico"><AppIcon name="spark" :size="14" /></span>
+                  <p class="text-[12px] font-extrabold text-ink">تجربه آسان</p>
+                </div>
+                <p class="mt-1 text-[9px] text-faint">رابط ساده و روان</p>
               </div>
               <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
                 <div class="flex items-center gap-1.5 text-ok/90">
                   <span class="stat-ico"><AppIcon name="shield" :size="14" /></span>
-                  <p class="text-[13px] font-extrabold text-ink">۴ لایه</p>
+                  <p class="text-[12px] font-extrabold text-ink">امنیت و اعتماد</p>
                 </div>
-                <p class="mt-1 text-[9.5px] text-faint">کنترل امنیتی</p>
+                <p class="mt-1 text-[9px] text-faint">کنترل چندلایه</p>
               </div>
               <div class="stat-tile rounded-[15px] border border-white/10 bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-0.5 hover:border-brand/25 hover:bg-brand/[0.04]">
-                <div class="flex items-center gap-1.5 text-sell/90">
-                  <span class="stat-ico"><AppIcon name="trend" :size="14" /></span>
-                  <p class="text-[13px] font-extrabold text-ink">۱۰۰٪</p>
+                <div class="flex items-center gap-1.5 text-brand/90">
+                  <span class="stat-ico"><AppIcon name="scale" :size="14" /></span>
+                  <p class="text-[12px] font-extrabold text-ink">قانون‌مندی</p>
                 </div>
-                <p class="mt-1 text-[9.5px] text-faint">پیگیری پرونده</p>
+                <p class="mt-1 text-[9px] text-faint">شفافیت کامل</p>
               </div>
             </div>
 
@@ -665,14 +677,14 @@ onBeforeUnmount(() => {
       <!-- پانویس -->
       <footer class="anim-fade flex flex-col items-center gap-2 text-center" style="animation-delay: 0.3s">
         <div class="flex items-center gap-2 text-[9.5px] text-faint">
-          <span>© ۱۴۰۵ کامکس</span>
+          <span>© ۱۴۰۵ نووکس</span>
           <span class="size-1 rounded-full bg-white/20" />
-          <span>بازار عرضه و تقاضای ارز تجاری</span>
+          <span>سریع، آسان، قابل اعتماد</span>
         </div>
         <div class="flex items-center gap-4 text-[9.5px] text-faint/80">
           <a href="#" class="transition hover:text-mute">قوانین و مقررات</a>
           <a href="#" class="transition hover:text-mute">حریم خصوصی</a>
-          <a href="mailto:info@commex.app" class="transition hover:text-mute">پشتیبانی</a>
+          <a href="mailto:info@novex.app" class="transition hover:text-mute">پشتیبانی</a>
         </div>
       </footer>
     </div>

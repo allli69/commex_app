@@ -71,7 +71,7 @@ function isActive(to: string) {
         >
           <span
             class="grid size-8 place-items-center rounded-[9px] transition"
-            :class="isActive(item.to) ? 'bg-brand/10 shadow-[0_0_18px_-6px_rgba(98,249,252,0.65)]' : 'group-hover:bg-white/5'"
+            :class="isActive(item.to) ? 'bg-brand/10 shadow-[0_0_18px_-6px_rgba(34,211,238,0.65)]' : 'group-hover:bg-white/5'"
           >
             <AppIcon :name="item.icon" :size="18" />
           </span>

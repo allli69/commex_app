@@ -15,7 +15,7 @@ const { data: request, pending, error, refresh } = await useAsyncData(`request:$
 )
 
 useHead({
-  title: computed(() => (request.value ? `${request.value.tracking_code} | کامکس` : 'جزئیات درخواست | کامکس')),
+  title: computed(() => (request.value ? `${request.value.tracking_code} | نووکس` : 'جزئیات درخواست | نووکس')),
 })
 </script>
 

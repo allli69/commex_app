@@ -106,9 +106,17 @@ function navigate() {
 
       <div class="relative z-10 flex h-full flex-col px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5">
         <div class="flex items-center justify-between px-1.5">
-          <NuxtLink to="/dashboard" class="flex items-center gap-2.5" @click="navigate">
+          <NuxtLink to="/dashboard" class="flex min-w-0 items-center gap-2.5" aria-label="NOVEX" @click="navigate">
             <BrandMark :size="38" animated />
-            <span class="wordmark text-[21px] font-extrabold leading-none">کامکس</span>
+            <span class="flex min-w-0 flex-col leading-none">
+              <img
+                src="/images/brand/novex-wordmark-transparent.png"
+                alt="NOVEX — Fast. Easy. Trusted."
+                class="brand-wordmark w-[124px]"
+                draggable="false"
+              >
+              <span class="mt-1 truncate text-[8px] font-semibold tracking-[0.14em] text-faint">نووکس · تبادل هوشمند ارز</span>
+            </span>
           </NuxtLink>
 
           <button
@@ -162,7 +170,7 @@ function navigate() {
                   class="grid size-7 shrink-0 place-items-center rounded-[9px] border transition duration-300"
                   :class="
                     isActive(item)
-                      ? 'border-brand/30 bg-brand/10 text-brand shadow-[0_0_18px_-6px_rgba(98,249,252,0.65)]'
+                      ? 'border-brand/30 bg-brand/10 text-brand shadow-[0_0_18px_-6px_rgba(34,211,238,0.65)]'
                       : 'border-white/[0.07] bg-white/[0.02] text-mute group-hover/nav:border-white/15 group-hover/nav:text-ink'
                   "
                 >
@@ -173,7 +181,7 @@ function navigate() {
 
                 <span
                   v-if="isActive(item)"
-                  class="absolute inset-y-2 start-0 w-[2.5px] rounded-full bg-brand shadow-[0_0_10px_rgba(98,249,252,0.9)]"
+                  class="absolute inset-y-2 start-0 w-[2.5px] rounded-full bg-brand shadow-[0_0_10px_rgba(34,211,238,0.9)]"
                 />
               </NuxtLink>
             </div>

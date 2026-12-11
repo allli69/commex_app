@@ -4,7 +4,7 @@ import type { Paginated, Permission, Role } from '~/types/api'
 
 definePageMeta({ middleware: ['auth', 'admin'], layout: 'app', title: 'مدیریت نقش‌ها' })
 
-useHead({ title: 'مدیریت نقش‌ها | کامکس' })
+useHead({ title: 'مدیریت نقش‌ها | نووکس' })
 
 const api = useApi()
 const toast = useToast()

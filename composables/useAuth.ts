@@ -50,7 +50,7 @@ function errorMessage(err: unknown, fallback: string): string {
 }
 
 /**
- * احراز هویت کامکس — توکن فقط در کوکی httpOnly سمت سرور نگه داشته می‌شود
+ * احراز هویت نووکس — توکن فقط در کوکی httpOnly سمت سرور نگه داشته می‌شود
  * و درخواست‌ها از طریق مسیرهای /api/auth/* به API اصلی پروکسی می‌شوند.
  */
 export function useAuth() {

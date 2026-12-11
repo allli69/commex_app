@@ -4,7 +4,7 @@ import type { User } from '~/types/api'
 
 definePageMeta({ middleware: 'auth', layout: 'app', title: 'پروفایل' })
 
-useHead({ title: 'پروفایل | کامکس' })
+useHead({ title: 'پروفایل | نووکس' })
 
 const api = useApi()
 const toast = useToast()
@@ -40,7 +40,7 @@ watch(profile, syncForm, { immediate: true })
 
 const displayName = computed(() => {
   const full = [form.firstName, form.lastName].filter(Boolean).join(' ').trim()
-  return full || profile.value?.mobile || 'کاربر کامکس'
+  return full || profile.value?.mobile || 'کاربر نووکس'
 })
 
 const completion = computed(() => {
@@ -203,7 +203,7 @@ async function deleteAccount() {
                     class="rounded-[13px] border p-3 text-start transition duration-300"
                     :class="
                       form.displayMode === mode.value
-                        ? 'border-brand/40 bg-brand/[0.06] shadow-[0_0_24px_-14px_rgba(98,249,252,0.9)]'
+                        ? 'border-brand/40 bg-brand/[0.06] shadow-[0_0_24px_-14px_rgba(34,211,238,0.9)]'
                         : 'border-white/10 bg-white/[0.02] hover:border-white/20'
                     "
                     @click="selectMode(mode.value)"

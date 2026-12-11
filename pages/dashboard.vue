@@ -10,7 +10,7 @@ import type {
 
 definePageMeta({ middleware: 'auth', layout: 'app', title: 'داشبورد' })
 
-useHead({ title: 'داشبورد | کامکس' })
+useHead({ title: 'داشبورد | نووکس' })
 
 const api = useApi()
 const { user } = useAuth()
@@ -165,7 +165,7 @@ function onCreated() {
         <div class="pointer-events-none absolute inset-0">
           <div class="dot-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(70%_100%_at_20%_30%,#000,transparent)]" />
           <div class="absolute -start-14 -top-20 size-64 rounded-full bg-brand/[0.09] blur-3xl" />
-          <div class="absolute -bottom-24 end-10 size-64 rounded-full bg-sell/[0.06] blur-3xl" />
+          <div class="absolute -bottom-24 end-10 size-64 rounded-full bg-buy/[0.06] blur-3xl" />
         </div>
 
         <div class="relative z-10 grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_240px] lg:p-8">
@@ -228,9 +228,9 @@ function onCreated() {
             <div class="absolute inset-0 rounded-full border border-brand/10" />
             <div class="absolute inset-4 rounded-full border border-dashed border-brand/20" style="animation: orbit 30s linear infinite" />
             <div class="absolute inset-9 rounded-full border border-white/[0.07]" />
-            <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(98,249,252,0.09),transparent_66%)]" />
+            <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.09),transparent_66%)]" />
 
-            <div class="absolute inset-[58px] grid place-items-center rounded-full border border-brand/25 bg-panel/85 shadow-[0_0_60px_-10px_rgba(98,249,252,0.35)]">
+            <div class="absolute inset-[58px] grid place-items-center rounded-full border border-brand/25 bg-panel/85 shadow-[0_0_60px_-10px_rgba(34,211,238,0.35)]">
               <BrandMark :size="62" animated />
             </div>
 

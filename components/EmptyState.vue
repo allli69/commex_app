@@ -15,8 +15,8 @@ withDefaults(
     <div class="relative grid size-[74px] place-items-center">
       <span class="absolute inset-0 rounded-full border border-brand/15" />
       <span class="absolute inset-2 rounded-full border border-dashed border-white/10 anim-[orbit_22s_linear_infinite]" />
-      <span class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(98,249,252,0.13),transparent_68%)]" />
-      <span class="relative grid size-11 place-items-center rounded-2xl border border-brand/25 bg-brand/[0.07] text-brand shadow-[0_0_26px_-6px_rgba(98,249,252,0.5)]">
+      <span class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.13),transparent_68%)]" />
+      <span class="relative grid size-11 place-items-center rounded-2xl border border-brand/25 bg-brand/[0.07] text-brand shadow-[0_0_26px_-6px_rgba(34,211,238,0.5)]">
         <AppIcon :name="icon" :size="21" />
       </span>
     </div>

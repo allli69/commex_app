@@ -62,7 +62,7 @@ const rangeLabel = computed(() => {
           class="num grid size-8 place-items-center rounded-[9px] border text-[11px] font-bold transition"
           :class="
             item === meta.current_page
-              ? 'border-brand/40 bg-brand/10 text-brand shadow-[0_0_18px_-8px_rgba(98,249,252,0.9)]'
+              ? 'border-brand/40 bg-brand/10 text-brand shadow-[0_0_18px_-8px_rgba(34,211,238,0.9)]'
               : 'border-transparent text-mute hover:border-white/10 hover:bg-white/[0.04] hover:text-ink'
           "
           :disabled="pending"

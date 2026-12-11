@@ -191,14 +191,14 @@ async function copyCode() {
         </div>
 
         <div v-if="history.length" class="relative mt-5 space-y-4">
-          <span class="absolute bottom-2 top-2 start-[13px] w-px bg-[linear-gradient(180deg,rgba(98,249,252,0.45),rgba(255,255,255,0.06))]" />
+          <span class="absolute bottom-2 top-2 start-[13px] w-px bg-[linear-gradient(180deg,rgba(34,211,238,0.45),rgba(255,255,255,0.06))]" />
 
           <div v-for="(item, index) in history" :key="item.id" class="relative flex gap-3">
             <span
               class="relative z-10 mt-0.5 grid size-[27px] shrink-0 place-items-center rounded-full border text-[10px]"
               :class="
                 index === history.length - 1
-                  ? 'border-brand/40 bg-brand/10 text-brand shadow-[0_0_18px_-5px_rgba(98,249,252,0.8)]'
+                  ? 'border-brand/40 bg-brand/10 text-brand shadow-[0_0_18px_-5px_rgba(34,211,238,0.8)]'
                   : 'border-white/12 bg-panel text-mute'
               "
             >

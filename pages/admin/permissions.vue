@@ -4,7 +4,7 @@ import type { Paginated, Permission } from '~/types/api'
 
 definePageMeta({ middleware: ['auth', 'admin'], layout: 'app', title: 'مجوزهای سامانه' })
 
-useHead({ title: 'مجوزهای سامانه | کامکس' })
+useHead({ title: 'مجوزهای سامانه | نووکس' })
 
 const api = useApi()
 const { faNum } = useFormat()

@@ -4,7 +4,7 @@ import type { Currency, Paginated, UploadFile } from '~/types/api'
 
 definePageMeta({ middleware: ['auth', 'admin'], layout: 'app', title: 'مدیریت ارزها' })
 
-useHead({ title: 'مدیریت ارزها | کامکس' })
+useHead({ title: 'مدیریت ارزها | نووکس' })
 
 const api = useApi()
 const toast = useToast()

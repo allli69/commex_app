@@ -31,7 +31,7 @@ const emit = defineEmits<{ confirm: []; close: [] }>()
         :class="
           tone === 'danger'
             ? 'border-bad/30 bg-bad/10 text-bad shadow-[0_0_36px_-8px_rgba(255,100,100,0.55)]'
-            : 'border-brand/30 bg-brand/10 text-brand shadow-[0_0_36px_-8px_rgba(98,249,252,0.55)]'
+            : 'border-brand/30 bg-brand/10 text-brand shadow-[0_0_36px_-8px_rgba(34,211,238,0.55)]'
         "
       >
         <AppIcon :name="tone === 'danger' ? 'alert' : 'info'" :size="24" />

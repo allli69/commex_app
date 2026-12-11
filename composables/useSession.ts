@@ -7,12 +7,12 @@ export function useSession() {
   const hasCustomerRole = computed(() => roleKeys.value.includes('customer'))
   const isCustomer = computed(() => !isStaff.value)
   const displayName = computed(() => {
-    if (!user.value) return 'کاربر کامکس'
-    return user.value.name || user.value.firstName || user.value.phone || 'کاربر کامکس'
+    if (!user.value) return 'کاربر نووکس'
+    return user.value.name || user.value.firstName || user.value.phone || 'کاربر نووکس'
   })
   const initials = computed(() => {
     const name = user.value?.name?.trim()
-    if (name && name !== 'کاربر کامکس') {
+    if (name && name !== 'کاربر نووکس') {
       const parts = name.split(/\s+/).filter(Boolean)
       return parts.slice(0, 2).map((part) => part.charAt(0)).join('')
     }
