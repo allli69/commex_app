@@ -273,14 +273,8 @@ onBeforeUnmount(() => {
 
           <span class="mx-1 hidden h-5 w-px bg-white/10 sm:block" />
 
-          <label class="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-[9.5px] text-faint">
-            از
-            <input v-model="dateFrom" type="date" class="bg-transparent text-[10px] text-ink outline-none" aria-label="از تاریخ">
-          </label>
-          <label class="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-[9.5px] text-faint">
-            تا
-            <input v-model="dateTo" type="date" class="bg-transparent text-[10px] text-ink outline-none" aria-label="تا تاریخ">
-          </label>
+          <JalaliDatePicker v-model="dateFrom" variant="pill" placeholder="از تاریخ" aria-label="از تاریخ" :max="dateTo || undefined" />
+          <JalaliDatePicker v-model="dateTo" variant="pill" placeholder="تا تاریخ" aria-label="تا تاریخ" :min="dateFrom || undefined" />
 
           <button v-if="hasFilter" type="button" class="ms-auto text-[10px] font-semibold text-brand/80 transition hover:text-brand" @click="clearFilters">
             پاک کردن فیلترها

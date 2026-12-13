@@ -590,7 +590,7 @@ onBeforeUnmount(() => {
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <label for="user-birth-date" class="mb-2 block text-[11px] font-semibold text-mute">تاریخ تولد (اختیاری)</label>
-            <input id="user-birth-date" v-model="form.birthDate" class="field" type="date" dir="ltr">
+            <JalaliDatePicker id="user-birth-date" v-model="form.birthDate" aria-label="تاریخ تولد" />
           </div>
           <div class="flex items-end">
             <button
